@@ -1,0 +1,26 @@
+[
+  {
+    "file": "01_modern_afro_pop_upbeat.mp3",
+    "bpm": 112.0,
+    "style": "pop_groove",
+    "description": "Pop Afro-Groove comercial moderno (112 BPM) — ideal para remodelación, pinturas y Reels virales"
+  },
+  {
+    "file": "02_luxury_architectural_chill.mp3",
+    "bpm": 104.0,
+    "style": "luxury_chill",
+    "description": "Luxury Architectural House (104 BPM) — ideal para acabados satinados, microcemento y diseño interior"
+  },
+  {
+    "file": "03_energetic_commercial_beat.mp3",
+    "bpm": 122.0,
+    "style": "energetic_ad",
+    "description": "Energetic Commercial Beat (122 BPM) — ideal para tutoriales dinámicos, impermeabilizantes y antes/después"
+  },
+  {
+    "file": "04_festive_holiday_warm.mp3",
+    "bpm": 108.0,
+    "style": "holiday_warm",
+    "description": "Festive Warm Holiday (108 BPM) — ideal para campañas de Navidad y Fin de Año en el hogar"
+  }
+]

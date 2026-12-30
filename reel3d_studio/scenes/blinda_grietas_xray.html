@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=540, initial-scale=1.0" />
+<title>Betel Colores — Blinda-Grietas 3D X-Ray Viral Reel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 540px;
+    height: 960px;
+    overflow: hidden;
+    background: #060b13;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 540px;
+    height: 960px;
+    overflow: hidden;
+  }
+  #gl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 540px;
+    height: 960px;
+    display: block;
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(4,9,16,0.72) 0%, rgba(4,9,16,0.0) 20%, rgba(4,9,16,0.0) 68%, rgba(4,9,16,0.86) 100%),
+      radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(2,6,12,0.52) 100%);
+  }
+
+  /* Top safe-zone HUD */
+  .hud-top {
+    position: absolute;
+    top: 34px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .brand-logo {
+    height: 46px;
+    width: auto;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+  }
+  .phase-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(8, 15, 26, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #f8fafc;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .phase-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 10px #ef4444;
+  }
+
+  /* Frame-0 Hook Banner */
+  .hook-banner {
+    position: absolute;
+    top: 98px;
+    left: 22px;
+    right: 22px;
+    text-align: center;
+    z-index: 18;
+    pointer-events: none;
+  }
+  .hook-kicker {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: rgba(239, 68, 68, 0.94);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
+  }
+  .hook-title {
+    font-size: 29px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.4px;
+    text-transform: uppercase;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+  }
+  .hook-title span {
+    color: #fbbf24;
+  }
+
+  /* Scientific Callouts */
+  .callout-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 16;
+  }
+  .callout {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: rgba(7, 14, 24, 0.88);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    opacity: 0;
+  }
+  .callout .c-bar {
+    width: 4px;
+    height: 26px;
+    border-radius: 3px;
+    background: #38bdf8;
+  }
+  .callout .c-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .callout .c-val {
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+
+  /* Hero Product Showcase (Beat 3) */
+  .hero-product-wrap {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 280px;
+    transform: translate(-50%, -50%) scale(0.86);
+    opacity: 0;
+    z-index: 15;
+    pointer-events: none;
+    text-align: center;
+  }
+  .hero-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 340px;
+    height: 340px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, rgba(251, 191, 36, 0.14) 45%, rgba(0,0,0,0) 72%);
+    filter: blur(14px);
+  }
+  .hero-bottle {
+    position: relative;
+    width: 248px;
+    height: auto;
+    filter: drop-shadow(0 26px 32px rgba(0,0,0,0.85)) drop-shadow(0 0 22px rgba(16, 185, 129, 0.35));
+  }
+  .hero-chips {
+    position: relative;
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .hero-chip {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(6, 78, 59, 0.9);
+    border: 1px solid rgba(52, 211, 153, 0.6);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #ecfdf5;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Kinetic word-by-word viral captions — crisp spacing even when scaled! */
+  .caption-zone {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 106px;
+    display: flex;
+    justify-content: center;
+    z-index: 25;
+    pointer-events: none;
+  }
+  .caption-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 5px;
+    max-width: 484px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: rgba(6, 12, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+  }
+  .cap-word {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: 0.4px;
+    color: rgba(241, 245, 249, 0.88);
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 1px 2px;
+  }
+  .cap-word.active {
+    color: #34d399;
+    transform: scale(1.08);
+    margin: 0 4px;
+    text-shadow: 0 0 16px rgba(52, 211, 153, 0.75);
+  }
+  .cap-word.active.warn {
+    color: #fbbf24;
+    text-shadow: 0 0 16px rgba(251, 191, 36, 0.75);
+  }
+
+  /* Beat 6 Official CTA Lockup */
+  .cta-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 96px 28px 34px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cta-badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #059669, #10b981);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    margin-bottom: 12px;
+  }
+  .cta-headline {
+    font-size: 31px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+    text-shadow: 0 4px 16px rgba(0,0,0,0.75);
+  }
+  .cta-headline span { color: #34d399; }
+  .cta-product {
+    width: 210px;
+    height: auto;
+    margin: 4px 0 16px;
+    filter: drop-shadow(0 18px 26px rgba(0,0,0,0.82)) drop-shadow(0 0 24px rgba(16, 185, 129, 0.42));
+  }
+  .cta-cards {
+    width: 100%;
+    max-width: 446px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cta-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 13px;
+    background: rgba(9, 22, 30, 0.90);
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+  }
+  .cta-card.gold {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(251, 191, 36, 0.20));
+    border-color: rgba(251, 191, 36, 0.6);
+  }
+  .cta-card-k {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .cta-card-v {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  .cta-footer {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.16);
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  .progress-track {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.14);
+    overflow: hidden;
+    z-index: 30;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #34d399, #fbbf24);
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/reel3d_studio/node_modules/three/build/three.module.js",
+    "three/addons/": "/reel3d_studio/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Top Brand Chrome -->
+  <div class="hud-top">
+    <img class="brand-logo" src="/assets/brand/logo-betel-white-border.png" alt="Betel Colores" />
+    <div class="phase-pill" id="phase-pill">
+      <span class="phase-dot" id="phase-dot"></span>
+      <span id="phase-text">RAYOS X 3D • TECHO</span>
+    </div>
+  </div>
+
+  <!-- Frame-0 Hook Banner -->
+  <div class="hook-banner" id="hook-banner">
+    <div class="hook-kicker">RAYOS X • CONCRETO</div>
+    <div class="hook-title">¿POR QUÉ <span>SIEMPRE</span><br/>VUELVEN LAS GOTERAS?</div>
+  </div>
+
+  <!-- Scientific Callouts -->
+  <div class="callout-layer">
+    <div class="callout" id="co-thermal" style="top: 126px; left: 24px;">
+      <div class="c-bar" style="background:#f97316;"></div>
+      <div>
+        <div class="c-label">DILATACIÓN TÉRMICA</div>
+        <div class="c-val">FISURA ACTIVA EN PLACA</div>
+      </div>
+    </div>
+    <div class="callout" id="co-water" style="top: 632px; right: 24px;">
+      <div class="c-bar" style="background:#38bdf8;"></div>
+      <div>
+        <div class="c-label">INFILTRACIÓN</div>
+        <div class="c-val">HUMEDAD AL TECHO INTERIOR</div>
+      </div>
+    </div>
+    <div class="callout" id="co-fibers" style="top: 126px; left: 24px;">
+      <div class="c-bar" style="background:#34d399;"></div>
+      <div>
+        <div class="c-label">UNIÓN FIBROCELULOSA</div>
+        <div class="c-val">MICROFIBRAS + ALTA ELASTICIDAD</div>
+      </div>
+    </div>
+    <div class="callout" id="co-stretch" style="top: 126px; left: 24px;">
+      <div class="c-bar" style="background:#10b981;"></div>
+      <div>
+        <div class="c-label">PRUEBA DE TENSIÓN</div>
+        <div class="c-val">SE ESTIRA SIN ROMPERSE ✓</div>
+      </div>
+    </div>
+    <div class="callout" id="co-shield" style="top: 126px; left: 24px;">
+      <div class="c-bar" style="background:#34d399;"></div>
+      <div>
+        <div class="c-label">BARRERA 100% HIDROFÓBICA</div>
+        <div class="c-val">0% FILTRACIÓN • 70m LINEALES/GAL</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real Product Cutout Showcase (Beat 3) -->
+  <div class="hero-product-wrap" id="hero-product-wrap">
+    <div class="hero-glow"></div>
+    <img class="hero-bottle" src="/assets/cutouts/644_cutout.png" alt="BLINDA-GRIETAS" />
+    <div class="hero-chips">
+      <div class="hero-chip">100% Hidrofóbico</div>
+      <div class="hero-chip">Fibrocelulosa</div>
+    </div>
+  </div>
+
+  <!-- Viral Kinetic Captions -->
+  <div class="caption-zone" id="caption-zone">
+    <div class="caption-pill" id="caption-pill"></div>
+  </div>
+
+  <!-- Beat 6 Official CTA Lockup -->
+  <div class="cta-overlay" id="cta-overlay">
+    <div class="cta-badge">BETEL COLORES • SOLUCIÓN DEFINITIVA</div>
+    <div class="cta-headline">SELLADO <span>BLINDA-GRIETAS®</span></div>
+    <img class="cta-product" src="/assets/cutouts/644_cutout.png" alt="BLINDA-GRIETAS" />
+    <div class="cta-cards">
+      <div class="cta-card gold">
+        <div>
+          <div class="cta-card-k">ENVÍO INMEDIATO</div>
+          <div class="cta-card-v">DELIVERY GRATIS EN MARACAY</div>
+        </div>
+        <div style="font-size:20px;">🚚</div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <div class="cta-card-k">PEDIDOS WHATSAPP</div>
+          <div class="cta-card-v">+58 414-297-2056</div>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#34d399;">24/7</div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <div class="cta-card-k">CATÁLOGO ONLINE</div>
+          <div class="cta-card-v">www.betelcolores.com</div>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#fbbf24;">@betelcolores</div>
+      </div>
+    </div>
+    <div class="cta-footer">
+      <span>Síguenos @betelcolores</span>
+      <span>RiF: J502377867</span>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+
+const timelineRes = await fetch("/output/reel3d_blinda_grietas/timeline.json");
+const TIMELINE = await timelineRes.json();
+const BEATS = {};
+for (const b of TIMELINE.beats) BEATS[b.id] = b;
+
+// ============================================================
+// 1. RENDERER, SCENE, STUDIO ENVIRONMENT & BALANCED LIGHTING
+// ============================================================
+const W = 540, H = 960;
+const canvas = document.getElementById("gl-canvas");
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  preserveDrawingBuffer: true,
+  powerPreference: "high-performance",
+});
+renderer.setPixelRatio(window.devicePixelRatio || 2);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
+const scene = new THREE.Scene();
+const bgColor = new THREE.Color(0x070d17);
+scene.background = bgColor;
+scene.fog = new THREE.FogExp2(0x070d17, 0.042);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnv = new RoomEnvironment();
+scene.environment = pmrem.fromScene(roomEnv, 0.05).texture;
+scene.environmentIntensity = 0.52;
+roomEnv.dispose();
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 100);
+
+// Clean neutral studio lighting (keeps concrete realistic gray, never pink/mint!)
+const hemiLight = new THREE.HemisphereLight(0xa3c2e6, 0x161e2b, 0.9);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xf3f7fc, 2.5);
+keyLight.position.set(4.5, 8.0, 6.0);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.left = -5;
+keyLight.shadow.camera.right = 5;
+keyLight.shadow.camera.top = 5;
+keyLight.shadow.camera.bottom = -5;
+keyLight.shadow.normalBias = 0.025;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.4);
+rimLight.position.set(-5.5, 4.0, -4.0);
+scene.add(rimLight);
+
+// Subtle focused crack accent (never washes out the gray concrete!)
+const crackPointLight = new THREE.PointLight(0xef4444, 5, 3.2, 2);
+crackPointLight.position.set(0, 0.0, 2.0);
+scene.add(crackPointLight);
+
+const heroLight = new THREE.PointLight(0x10b981, 0, 12, 2);
+heroLight.position.set(0, 2.2, 4.2);
+scene.add(heroLight);
+
+// ============================================================
+// 2. PHOTOREAL PROCEDURAL ARCHITECTURAL CONCRETE TEXTURES
+// ============================================================
+function makeStoneConcreteTextures(isCutaway = false) {
+  const sz = 512;
+  const c = document.createElement("canvas");
+  c.width = c.height = sz;
+  const ctx = c.getContext("2d");
+  const bc = document.createElement("canvas");
+  bc.width = bc.height = sz;
+  const bctx = bc.getContext("2d");
+  const rng = mulberry32(isCutaway ? 9103 : 4412);
+
+  // Neutral dark-mid architectural concrete base
+  ctx.fillStyle = isCutaway ? "#555c66" : "#6b737d";
+  ctx.fillRect(0, 0, sz, sz);
+  bctx.fillStyle = "#808080";
+  bctx.fillRect(0, 0, sz, sz);
+
+  // Organic mineral clouding (multi-scale weathering)
+  for (let i = 0; i < 650; i++) {
+    const x = rng() * sz, y = rng() * sz;
+    const rx = 8 + rng() * 44, ry = 6 + rng() * 26;
+    const lum = isCutaway ? (62 + rng() * 44) : (84 + rng() * 42);
+    ctx.fillStyle = `rgba(${lum},${lum + 2},${lum + 4},0.14)`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, rng() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bl = 85 + rng() * 85;
+    bctx.fillStyle = `rgba(${bl},${bl},${bl},0.15)`;
+    bctx.beginPath();
+    bctx.ellipse(x, y, rx * 0.7, ry * 0.7, rng() * Math.PI, 0, Math.PI * 2);
+    bctx.fill();
+  }
+
+  // Angular crushed gravel/aggregate chips for authentic concrete cutaway
+  const chipCount = isCutaway ? 420 : 120;
+  for (let i = 0; i < chipCount; i++) {
+    const cx = rng() * sz, cy = rng() * sz;
+    const rad = isCutaway ? (2.5 + rng() * 8.0) : (1.2 + rng() * 3.0);
+    const sides = 4 + Math.floor(rng() * 4);
+    const darkStone = rng() > 0.38;
+    const base = darkStone ? (38 + rng() * 32) : (102 + rng() * 36);
+    ctx.fillStyle = `rgba(${base},${base + 2},${base + 4},${isCutaway ? 0.62 : 0.28})`;
+    ctx.beginPath();
+    for (let s = 0; s < sides; s++) {
+      const a = (s / sides) * Math.PI * 2 + rng() * 0.35;
+      const r = rad * (0.65 + rng() * 0.45);
+      const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+      if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    bctx.fillStyle = darkStone ? "rgba(45,45,45,0.45)" : "rgba(195,195,195,0.45)";
+    bctx.fill();
+  }
+
+  // Fine cement sand pores
+  for (let i = 0; i < 4500; i++) {
+    const x = rng() * sz, y = rng() * sz;
+    const r = 0.6 + rng() * 1.4;
+    const v = rng() > 0.5 ? 140 : 32;
+    ctx.fillStyle = `rgba(${v},${v},${v},0.22)`;
+    ctx.fillRect(x, y, r, r);
+    bctx.fillStyle = `rgba(${v},${v},${v},0.28)`;
+    bctx.fillRect(x, y, r, r);
+  }
+
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(isCutaway ? 0.42 : 0.5, isCutaway ? 0.42 : 0.5);
+
+  const bump = new THREE.CanvasTexture(bc);
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+  bump.repeat.copy(map.repeat);
+  return { map, bump };
+}
+
+const topTex = makeStoneConcreteTextures(false);
+const cutTex = makeStoneConcreteTextures(true);
+
+const concreteMat = new THREE.MeshStandardMaterial({
+  map: cutTex.map,
+  bumpMap: cutTex.bump,
+  bumpScale: 0.08,
+  roughness: 0.90,
+  metalness: 0.04,
+});
+
+const concreteTopMat = new THREE.MeshStandardMaterial({
+  map: topTex.map,
+  bumpMap: topTex.bump,
+  bumpScale: 0.06,
+  roughness: 0.85,
+  metalness: 0.05,
+});
+
+const plasterMat = new THREE.MeshStandardMaterial({
+  color: 0xdbe2ea,
+  roughness: 0.82,
+  metalness: 0.02,
+});
+
+// ============================================================
+// 3. ARCHITECTURAL 3D CONCRETE CUTAWAY SLAB WITH OPEN JAGGED CRACK
+// ============================================================
+const slabGroup = new THREE.Group();
+scene.add(slabGroup);
+
+const CRACK_PTS = [
+  [ 0.00,  0.78],
+  [ 0.11,  0.50],
+  [-0.09,  0.22],
+  [ 0.12, -0.06],
+  [-0.08, -0.35],
+  [ 0.09, -0.58],
+  [-0.02, -0.78],
+];
+const SLAB_DEPTH = 3.4;
+
+function buildSlabHalf(isLeft) {
+  const half = new THREE.Group();
+  const shape = new THREE.Shape();
+  const outerX = isLeft ? -2.85 : 2.85;
+  const gapOffset = isLeft ? -0.02 : 0.02;
+
+  shape.moveTo(outerX, 0.78);
+  for (let i = 0; i < CRACK_PTS.length; i++) {
+    shape.lineTo(CRACK_PTS[i][0] + gapOffset, CRACK_PTS[i][1]);
+  }
+  shape.lineTo(outerX, -0.78);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: SLAB_DEPTH,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.02,
+    bevelSegments: 2,
+  });
+  geo.translate(0, 0, -SLAB_DEPTH / 2);
+
+  const mesh = new THREE.Mesh(geo, [concreteMat, concreteTopMat]);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  half.add(mesh);
+
+  // Separate crisp white interior ceiling plaster coat on the underside!
+  const pShape = new THREE.Shape();
+  pShape.moveTo(outerX, -0.78);
+  pShape.lineTo(CRACK_PTS[CRACK_PTS.length - 1][0] + gapOffset, -0.78);
+  pShape.lineTo(CRACK_PTS[CRACK_PTS.length - 1][0] + gapOffset, -0.92);
+  pShape.lineTo(outerX, -0.92);
+  pShape.closePath();
+  const pGeo = new THREE.ExtrudeGeometry(pShape, { depth: SLAB_DEPTH, bevelEnabled: false });
+  pGeo.translate(0, 0, -SLAB_DEPTH / 2);
+  const pMesh = new THREE.Mesh(pGeo, plasterMat);
+  pMesh.receiveShadow = true;
+  half.add(pMesh);
+
+  // Embedded steel rebar rods inside X-Ray face
+  const rebarMat = new THREE.MeshStandardMaterial({
+    color: 0x3b424c,
+    metalness: 0.88,
+    roughness: 0.30,
+  });
+  const rebarXs = isLeft ? [-2.15, -1.42, -0.68] : [0.68, 1.42, 2.15];
+  for (const rx of rebarXs) {
+    const rod = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.058, 0.058, SLAB_DEPTH + 0.16, 14),
+      rebarMat
+    );
+    rod.rotation.x = Math.PI / 2;
+    rod.position.set(rx, -0.32, 0.02);
+    half.add(rod);
+  }
+  const longRod = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.044, 0.044, 2.1, 12),
+    rebarMat
+  );
+  longRod.rotation.z = Math.PI / 2;
+  longRod.position.set(isLeft ? -1.45 : 1.45, -0.18, SLAB_DEPTH / 2 + 0.025);
+  half.add(longRod);
+
+  // Roof parapet curb at outer edge
+  const curb = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28, 0.34, SLAB_DEPTH + 0.04),
+    concreteTopMat
+  );
+  curb.position.set(isLeft ? -2.72 : 2.72, 0.95, 0);
+  curb.castShadow = true;
+  curb.receiveShadow = true;
+  half.add(curb);
+
+  return half;
+}
+
+const leftHalf = buildSlabHalf(true);
+const rightHalf = buildSlabHalf(false);
+slabGroup.add(leftHalf, rightHalf);
+
+// Subtle Glowing Red X-Ray Laser Edge tracing the fissure (leaves the crack hollow so water shines inside!)
+const crackEdgeCurve = new THREE.CatmullRomCurve3(
+  CRACK_PTS.map(([x, y]) => new THREE.Vector3(x, y, SLAB_DEPTH / 2 + 0.032)),
+  false,
+  "catmullrom",
+  0.05
+);
+const crackEdgeLeftMat = new THREE.MeshBasicMaterial({
+  color: 0xff3b30,
+  transparent: true,
+  opacity: 0.85,
+});
+const crackEdgeLeft = new THREE.Mesh(new THREE.TubeGeometry(crackEdgeCurve, 40, 0.018, 8, false), crackEdgeLeftMat);
+const crackEdgeRight = new THREE.Mesh(new THREE.TubeGeometry(crackEdgeCurve, 40, 0.018, 8, false), crackEdgeLeftMat);
+slabGroup.add(crackEdgeLeft, crackEdgeRight);
+
+// Top-surface glowing fissure line along roof depth
+const topFissureLine = new THREE.Mesh(
+  new THREE.BoxGeometry(0.045, 0.015, SLAB_DEPTH + 0.04),
+  new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.9 })
+);
+topFissureLine.position.set(0, 0.805, 0);
+slabGroup.add(topFissureLine);
+
+// Ceiling damp stain spreading on white plaster underside
+const stainCanvas = document.createElement("canvas");
+stainCanvas.width = stainCanvas.height = 256;
+const sctx = stainCanvas.getContext("2d");
+const sgrad = sctx.createRadialGradient(128, 128, 10, 128, 128, 122);
+sgrad.addColorStop(0, "rgba(14, 116, 144, 0.92)");
+sgrad.addColorStop(0.5, "rgba(28, 78, 112, 0.60)");
+sgrad.addColorStop(1, "rgba(28, 78, 112, 0)");
+sctx.fillStyle = sgrad;
+sctx.fillRect(0, 0, 256, 256);
+const stainTex = new THREE.CanvasTexture(stainCanvas);
+const ceilingStain = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.8, 2.8),
+  new THREE.MeshBasicMaterial({ map: stainTex, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+);
+ceilingStain.rotation.x = Math.PI / 2;
+ceilingStain.position.set(0, -0.928, 0.55);
+slabGroup.add(ceilingStain);
+
+// Thermal Expansion 3D Arrows (Beat 2)
+function makeThermalArrow(dir) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xf97316,
+    emissive: 0xff5a00,
+    emissiveIntensity: 1.5,
+    roughness: 0.28,
+  });
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.10, 0.10), mat);
+  shaft.position.x = dir * 0.29;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.30, 16), mat);
+  cone.rotation.z = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+  cone.position.x = dir * 0.66;
+  g.add(shaft, cone);
+  return g;
+}
+const thermalLeft = makeThermalArrow(-1);
+const thermalRight = makeThermalArrow(1);
+thermalLeft.position.set(-0.36, 1.12, 1.25);
+thermalRight.position.set(0.36, 1.12, 1.25);
+thermalLeft.visible = thermalRight.visible = false;
+slabGroup.add(thermalLeft, thermalRight);
+
+// ============================================================
+// 4. 3D ELASTIC SEALANT (BLINDA-GRIETAS) + MICROFIBERS + SLEEK SPATULA
+// ============================================================
+const sealGroup = new THREE.Group();
+slabGroup.add(sealGroup);
+
+// Build cavity fill profile
+const crackCavityShape = new THREE.Shape();
+crackCavityShape.moveTo(CRACK_PTS[0][0] - 0.055, CRACK_PTS[0][1]);
+for (let i = 1; i < CRACK_PTS.length; i++) {
+  crackCavityShape.lineTo(CRACK_PTS[i][0] - 0.055, CRACK_PTS[i][1]);
+}
+for (let i = CRACK_PTS.length - 1; i >= 0; i--) {
+  crackCavityShape.lineTo(CRACK_PTS[i][0] + 0.055, CRACK_PTS[i][1]);
+}
+crackCavityShape.closePath();
+
+// Rich satin-emerald-ivory elastomeric paste (readable depth, never clipped pure white!)
+const topSealMat = new THREE.MeshPhysicalMaterial({
+  color: 0xdcfce7,
+  emissive: 0x047857,
+  emissiveIntensity: 0.14,
+  roughness: 0.22,
+  metalness: 0.04,
+  clearcoat: 0.9,
+  clearcoatRoughness: 0.16,
+});
+
+// Slightly translucent X-Ray cross-section paste so glowing emerald microfibers pop inside!
+const cavitySealMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0d3b32,
+  emissive: 0x065f46,
+  emissiveIntensity: 0.35,
+  roughness: 0.25,
+  metalness: 0.05,
+  transparent: true,
+  opacity: 0.92,
+  clearcoat: 0.8,
+});
+
+const SEAL_SEGMENTS = 28;
+const topSealSlices = [];
+const cavitySealSlices = [];
+const sliceLen = (SLAB_DEPTH + 0.10) / SEAL_SEGMENTS;
+
+for (let i = 0; i < SEAL_SEGMENTS; i++) {
+  const zPos = -SLAB_DEPTH / 2 - 0.03 + (i + 0.5) * sliceLen;
+
+  // Rounded-feel top elastomeric sealant bead
+  const topSlice = new THREE.Mesh(
+    new THREE.BoxGeometry(0.84, 0.10, sliceLen * 1.08),
+    topSealMat
+  );
+  topSlice.position.set(0, 0.845, zPos);
+  topSlice.castShadow = true;
+  topSlice.receiveShadow = true;
+  topSlice.visible = false;
+  sealGroup.add(topSlice);
+  topSealSlices.push(topSlice);
+
+  const cavGeo = new THREE.ExtrudeGeometry(crackCavityShape, {
+    depth: sliceLen * 1.08,
+    bevelEnabled: false,
+  });
+  cavGeo.translate(0, 0, -sliceLen * 0.54);
+  const cavSlice = new THREE.Mesh(cavGeo, cavitySealMat);
+  cavSlice.position.set(0, 0, zPos);
+  cavSlice.visible = false;
+  sealGroup.add(cavSlice);
+  cavitySealSlices.push(cavSlice);
+}
+
+// 16 Vibrant Glowing Emerald-Gold 3D Elastic Microfiber Strands woven across sealed crack!
+const fiberGroup = new THREE.Group();
+slabGroup.add(fiberGroup);
+const fiberMatA = new THREE.MeshStandardMaterial({
+  color: 0x34d399,
+  emissive: 0x10b981,
+  emissiveIntensity: 2.4,
+  roughness: 0.2,
+});
+const fiberMatB = new THREE.MeshStandardMaterial({
+  color: 0xfde68a,
+  emissive: 0xf59e0b,
+  emissiveIntensity: 1.5,
+  roughness: 0.2,
+});
+const fibers = [];
+for (let i = 0; i < 16; i++) {
+  const u = i / 15;
+  const fy = lerp(0.68, -0.68, u);
+  const fz = SLAB_DEPTH / 2 + 0.058;
+  const fMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.015, 0.015, 0.34, 10),
+    i % 3 === 0 ? fiberMatB : fiberMatA
+  );
+  fMesh.rotation.z = Math.PI / 2 + (i % 2 === 0 ? 0.24 : -0.24);
+  fMesh.position.set(crackXAtStatic(u), fy, fz);
+  fMesh.visible = false;
+  fiberGroup.add(fMesh);
+  fibers.push(fMesh);
+}
+
+function crackXAtStatic(u) {
+  const segs = CRACK_PTS.length - 1;
+  const f = clamp(u, 0, 0.9999) * segs;
+  const idx = Math.floor(f);
+  return lerp(CRACK_PTS[idx][0], CRACK_PTS[idx + 1][0], f - idx);
+}
+
+// Sleek Realistic 3D Stainless-Steel Masonry Spatula (Tapered Blade + Ergonomic Grip)
+const spatula = new THREE.Group();
+const steelMat = new THREE.MeshStandardMaterial({
+  color: 0xe2e8f0,
+  metalness: 0.94,
+  roughness: 0.16,
+});
+const gripMat = new THREE.MeshStandardMaterial({
+  color: 0x064e3b,
+  roughness: 0.45,
+  metalness: 0.08,
+});
+const accentRingMat = new THREE.MeshStandardMaterial({
+  color: 0xfbbf24,
+  metalness: 0.65,
+  roughness: 0.25,
+});
+
+// Tapered trapezoid steel blade
+const bladeShape = new THREE.Shape();
+bladeShape.moveTo(-0.46, 0);
+bladeShape.lineTo(0.46, 0);
+bladeShape.lineTo(0.16, 0.62);
+bladeShape.lineTo(-0.16, 0.62);
+bladeShape.closePath();
+const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.018, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 2 });
+const bladeMesh = new THREE.Mesh(bladeGeo, steelMat);
+bladeMesh.rotation.x = -Math.PI / 2 - 0.42;
+bladeMesh.castShadow = true;
+
+// Smooth ergonomic tapered handle (32-segment LatheGeometry)
+const handlePts = [
+  new THREE.Vector2(0.06, 0.0),
+  new THREE.Vector2(0.075, 0.12),
+  new THREE.Vector2(0.095, 0.42),
+  new THREE.Vector2(0.105, 0.68),
+  new THREE.Vector2(0.075, 0.82),
+  new THREE.Vector2(0.001, 0.86),
+];
+const handleMesh = new THREE.Mesh(new THREE.LatheGeometry(handlePts, 32), gripMat);
+handleMesh.rotation.x = 0.42;
+handleMesh.position.set(0, 0.26, 0.56);
+handleMesh.castShadow = true;
+
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.072, 0.06, 32), accentRingMat);
+collar.rotation.x = 0.42;
+collar.position.set(0, 0.28, 0.58);
+
+spatula.add(bladeMesh, handleMesh, collar);
+spatula.visible = false;
+slabGroup.add(spatula);
+
+// ============================================================
+// 5. 3D STORM RAIN, VIVID X-RAY WATER DROPS & HYDROPHOBIC BOUNCE
+// ============================================================
+const rainRng = mulberry32(4242);
+const RAIN_COUNT = 220;
+const rainGeo = new THREE.CylinderGeometry(0.012, 0.016, 0.62, 6);
+const rainMat = new THREE.MeshBasicMaterial({
+  color: 0xbae6fd,
+  transparent: true,
+  opacity: 0.72,
+});
+const rainInst = new THREE.InstancedMesh(rainGeo, rainMat, RAIN_COUNT);
+scene.add(rainInst);
+
+const rainSeeds = [];
+for (let i = 0; i < RAIN_COUNT; i++) {
+  rainSeeds.push({
+    x: (rainRng() - 0.5) * 6.4,
+    z: (rainRng() - 0.5) * 4.2,
+    phase: rainRng(),
+    speed: 0.90 + rainRng() * 0.55,
+    bounceDir: (rainRng() - 0.5) * 2.2,
+    bounceZ: (rainRng() - 0.5) * 1.4,
+  });
+}
+
+// Vivid Glossy Cyan 3D Water Droplets visibly streaming down the open crack & dripping below!
+const DROP_COUNT = 44;
+const dropGeo = new THREE.SphereGeometry(0.088, 16, 14);
+const dropMat = new THREE.MeshPhysicalMaterial({
+  color: 0x38bdf8,
+  emissive: 0x0ea5e9,
+  emissiveIntensity: 1.25,
+  roughness: 0.04,
+  metalness: 0.05,
+  clearcoat: 1.0,
+});
+const dropInst = new THREE.InstancedMesh(dropGeo, dropMat, DROP_COUNT);
+slabGroup.add(dropInst);
+
+const dropSeeds = [];
+for (let i = 0; i < DROP_COUNT; i++) {
+  // Concentrate 65% of drops right near the front X-Ray cutaway plane so they shine clearly!
+  const frontBias = i % 3 !== 0 ? lerp(1.48, 1.73, (i * 0.37) % 1) : lerp(-1.1, 1.4, (i * 0.618) % 1);
+  dropSeeds.push({
+    phase: i / DROP_COUNT,
+    z: frontBias,
+    scale: 0.78 + (i % 4) * 0.14,
+  });
+}
+
+// Crisp Hydrophobic Bouncing Water Beads (Beat 5)
+const BOUNCE_COUNT = 72;
+const bounceGeo = new THREE.SphereGeometry(0.092, 12, 10);
+const bounceMat = new THREE.MeshPhysicalMaterial({
+  color: 0xe0f2fe,
+  emissive: 0x38bdf8,
+  emissiveIntensity: 1.85,
+  roughness: 0.03,
+  clearcoat: 1.0,
+});
+const bounceInst = new THREE.InstancedMesh(bounceGeo, bounceMat, BOUNCE_COUNT);
+scene.add(bounceInst);
+
+const RING_COUNT = 20;
+const ringMeshes = [];
+const ringGeo = new THREE.RingGeometry(0.09, 0.145, 28);
+for (let i = 0; i < RING_COUNT; i++) {
+  const m = new THREE.Mesh(
+    ringGeo,
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0, side: THREE.DoubleSide })
+  );
+  m.rotation.x = -Math.PI / 2;
+  scene.add(m);
+  ringMeshes.push({ mesh: m, seed: rainSeeds[i * 5] });
+}
+
+// Emerald Hydrophobic Shield Sheen along roof top (Beat 5)
+const shieldGlow = new THREE.Mesh(
+  new THREE.BoxGeometry(5.6, 0.03, SLAB_DEPTH + 0.08),
+  new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0 })
+);
+shieldGlow.position.set(0, 0.905, 0);
+slabGroup.add(shieldGlow);
+
+// ============================================================
+// 6. SEAMLESS LUXURY HERO STAGE (Beats 3 & 6 — zero horizon seam!)
+// ============================================================
+const heroStage = new THREE.Group();
+scene.add(heroStage);
+
+const pedestal = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.42, 1.62, 0.24, 64),
+  new THREE.MeshStandardMaterial({ color: 0x0c1922, metalness: 0.8, roughness: 0.22 })
+);
+pedestal.position.set(0, -1.68, 0.7);
+
+const pedRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1.45, 0.032, 16, 72),
+  new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 2.5 })
+);
+pedRing.rotation.x = Math.PI / 2;
+pedRing.position.set(0, -1.55, 0.7);
+
+const orbitRing1 = new THREE.Mesh(
+  new THREE.TorusGeometry(2.35, 0.016, 12, 84),
+  new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.42 })
+);
+orbitRing1.position.set(0, 0.15, 0.0);
+
+const orbitRing2 = new THREE.Mesh(
+  new THREE.TorusGeometry(2.85, 0.012, 12, 84),
+  new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.28 })
+);
+orbitRing2.position.set(0, 0.15, 0.0);
+
+// Subtle floating emerald light motes for luxury depth in Hero & CTA
+const moteCount = 48;
+const moteGeo = new THREE.SphereGeometry(0.035, 8, 8);
+const moteMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7, transparent: true, opacity: 0.55 });
+const moteInst = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
+const moteRng = mulberry32(8080);
+const moteSeeds = [];
+for (let i = 0; i < moteCount; i++) {
+  moteSeeds.push({
+    x: (moteRng() - 0.5) * 6.5,
+    y: (moteRng() - 0.5) * 7.5,
+    z: -1.5 + (moteRng() - 0.5) * 3.5,
+    sp: 0.25 + moteRng() * 0.45,
+    ph: moteRng() * Math.PI * 2,
+  });
+}
+heroStage.add(pedestal, pedRing, orbitRing1, orbitRing2, moteInst);
+heroStage.visible = false;
+
+const dummy = new THREE.Object3D();
+
+// ============================================================
+// 7. DOM REFERENCES FOR HUD & KINETIC CAPTIONS
+// ============================================================
+const elPhaseText = document.getElementById("phase-text");
+const elPhaseDot = document.getElementById("phase-dot");
+const elHookBanner = document.getElementById("hook-banner");
+const elHeroWrap = document.getElementById("hero-product-wrap");
+const elCaptionZone = document.getElementById("caption-zone");
+const elCaptionPill = document.getElementById("caption-pill");
+const elCtaOverlay = document.getElementById("cta-overlay");
+const elProgress = document.getElementById("progress-fill");
+
+const callouts = {
+  thermal: document.getElementById("co-thermal"),
+  water: document.getElementById("co-water"),
+  fibers: document.getElementById("co-fibers"),
+  stretch: document.getElementById("co-stretch"),
+  shield: document.getElementById("co-shield"),
+};
+
+function setCallout(el, alpha, slideY = 12) {
+  el.style.opacity = alpha.toFixed(3);
+  el.style.transform = `translateY(${((1 - alpha) * slideY).toFixed(1)}px)`;
+}
+
+function updateCaptions(t, beatId) {
+  if (beatId === "cta") {
+    const ctaU = clamp((t - BEATS.cta.start) / 0.45, 0, 1);
+    elCaptionZone.style.opacity = (1 - ctaU).toFixed(3);
+  } else {
+    elCaptionZone.style.opacity = "1";
+  }
+
+  let activeChunk = null;
+  for (const ch of TIMELINE.caption_chunks) {
+    if (t >= ch.start - 0.04 && t <= ch.end + 0.08) {
+      activeChunk = ch;
+      break;
+    }
+  }
+  if (!activeChunk) {
+    elCaptionPill.style.opacity = "0";
+    return;
+  }
+  elCaptionPill.style.opacity = "1";
+  const isWarn = beatId === "hook" || beatId === "infiltration";
+  elCaptionPill.innerHTML = activeChunk.words.map((w) => {
+    const active = t >= w.start - 0.03 && t <= w.end + 0.06;
+    const cls = active ? (isWarn ? "cap-word active warn" : "cap-word active") : "cap-word";
+    return `<span class="${cls}">${w.word}</span>`;
+  }).join("");
+}
+
+// ============================================================
+// 8. DETERMINISTIC FRAME RENDERER: window.renderAtTime(t)
+// ============================================================
+window.renderAtTime = function(t) {
+  const dur = TIMELINE.duration;
+  elProgress.style.width = `${(clamp(t / dur, 0, 1) * 100).toFixed(2)}%`;
+
+  let beat = TIMELINE.beats[0];
+  for (const b of TIMELINE.beats) {
+    if (t >= b.start) beat = b;
+  }
+  const u = clamp((t - beat.start) / Math.max(0.001, beat.end - beat.start), 0, 1);
+  elPhaseText.textContent = beat.badge;
+
+  const isDanger = beat.id === "hook" || beat.id === "infiltration";
+  elPhaseDot.style.background = isDanger ? "#ef4444" : "#34d399";
+  elPhaseDot.style.boxShadow = isDanger ? "0 0 10px #ef4444" : "0 0 10px #34d399";
+
+  slabGroup.visible = true;
+  heroStage.visible = false;
+  pedestal.visible = true;
+  pedRing.visible = true;
+  spatula.visible = false;
+  thermalLeft.visible = thermalRight.visible = false;
+  elHeroWrap.style.opacity = "0";
+  elCtaOverlay.style.opacity = "0";
+  setCallout(callouts.thermal, 0);
+  setCallout(callouts.water, 0);
+  setCallout(callouts.fibers, 0);
+  setCallout(callouts.stretch, 0);
+  setCallout(callouts.shield, 0);
+
+  const hookFade = beat.id === "hook" ? (1 - smoothstep(0.78, 1.0, u)) : 0;
+  elHookBanner.style.opacity = hookFade.toFixed(3);
+  elHookBanner.style.transform = `translateY(${((1 - hookFade) * -10).toFixed(1)}px)`;
+
+  let crackGap = 0.06;
+  let crackEdgeOp = 0.0;
+  let rainStrength = 0.0;
+  let infilStrength = 0.0;
+  let sealProgress = 0.0;
+  let bounceStrength = 0.0;
+  let stainOp = 0.0;
+
+  let camPos = new THREE.Vector3(0.4, 2.0, 7.6);
+  let camLook = new THREE.Vector3(0, -0.05, 0);
+
+  // BEAT 1: HOOK (Frame 0 = Composed Dramatic Poster!)
+  if (beat.id === "hook") {
+    bgColor.setHex(0x070e19);
+    scene.fog.color.copy(bgColor);
+    keyLight.color.setHex(0xe8f1fc);
+    keyLight.intensity = 2.6;
+    rimLight.color.setHex(0x38bdf8);
+    rimLight.intensity = 1.6;
+    heroLight.intensity = 0;
+
+    camPos.set(lerp(0.65, 0.15, easeOutCubic(u)), lerp(2.05, 1.45, u), lerp(7.6, 6.3, u));
+    camLook.set(0, -0.1, 0.2);
+
+    crackGap = lerp(0.08, 0.14, u);
+    crackEdgeOp = 0.72 + 0.25 * Math.sin(t * 8.0);
+    crackPointLight.color.setHex(0xef4444);
+    crackPointLight.intensity = 4.5 + 2.0 * Math.sin(t * 8.0);
+    rainStrength = 0.9;
+    infilStrength = 0.75;
+    stainOp = smoothstep(0.15, 1.0, u) * 0.45;
+  }
+
+  // BEAT 2: X-RAY INFILTRATION
+  else if (beat.id === "infiltration") {
+    bgColor.setHex(0x060d18);
+    scene.fog.color.copy(bgColor);
+    keyLight.color.setHex(0xebf3ff);
+    keyLight.intensity = 2.55;
+    rimLight.color.setHex(0x0ea5e9);
+    rimLight.intensity = 1.9;
+    heroLight.intensity = 0;
+
+    // Pedestal-Down + Macro Push showing BOTH top thermal arrows AND dripping interior ceiling!
+    camPos.set(lerp(0.15, -0.25, u), lerp(1.45, 0.15, smoothstep(0, 0.85, u)), lerp(6.3, 5.45, easeOutCubic(u)));
+    camLook.set(0, lerp(-0.08, -0.25, u), 0.65);
+
+    const expandWave = smoothstep(0.06, 0.40, u);
+    crackGap = lerp(0.14, 0.34, expandWave) + 0.018 * Math.sin(t * 5.0);
+    crackEdgeOp = 0.85 + 0.15 * Math.sin(t * 10.0);
+    crackPointLight.color.setHex(0x0ea5e9);
+    crackPointLight.intensity = 7.5;
+
+    thermalLeft.visible = thermalRight.visible = true;
+    const arrowPulse = 0.09 * Math.sin(t * 10.0);
+    thermalLeft.position.x = -0.40 - crackGap - arrowPulse;
+    thermalRight.position.x = 0.40 + crackGap + arrowPulse;
+
+    rainStrength = 1.0;
+    infilStrength = 1.0;
+    stainOp = lerp(0.45, 0.98, smoothstep(0.1, 0.85, u));
+
+    setCallout(callouts.thermal, smoothstep(0.06, 0.20, u) * (1 - smoothstep(0.84, 0.98, u)));
+    setCallout(callouts.water, smoothstep(0.30, 0.46, u) * (1 - smoothstep(0.86, 1.0, u)));
+  }
+
+  // BEAT 3: HERO PRODUCT ENTRY
+  else if (beat.id === "hero") {
+    bgColor.setHex(0x051411);
+    scene.fog.color.copy(bgColor);
+    keyLight.color.setHex(0xfff6de);
+    keyLight.intensity = 2.7;
+    rimLight.color.setHex(0x34d399);
+    rimLight.intensity = 2.4;
+    crackPointLight.intensity = 0;
+    heroLight.intensity = 42;
+
+    slabGroup.visible = false;
+    heroStage.visible = true;
+
+    const angle = lerp(-0.32, 0.26, easeOutCubic(u));
+    const dist = lerp(7.5, 6.7, easeOutCubic(u));
+    camPos.set(Math.sin(angle) * dist, lerp(0.55, 0.25, u), Math.cos(angle) * dist);
+    camLook.set(0, -0.22, 0.4);
+
+    orbitRing1.rotation.set(0.55 + t * 0.55, t * 0.85, 0.2);
+    orbitRing2.rotation.set(-0.45 - t * 0.4, -t * 0.65, 0.5);
+
+    const pop = easeOutCubic(smoothstep(0.0, 0.32, u));
+    const hoverY = Math.sin(t * 2.8) * 5.0;
+    elHeroWrap.style.opacity = pop.toFixed(3);
+    elHeroWrap.style.transform = `translate(-50%, calc(-50% + ${((1 - pop) * 32 + hoverY).toFixed(1)}px)) scale(${lerp(0.84, 1.0, pop).toFixed(3)})`;
+  }
+
+  // BEAT 4: 3D ELASTIC SEALING (Spatula + Fibrocellulose Fill + Flex Test!)
+  else if (beat.id === "seal") {
+    bgColor.setHex(0x071317);
+    scene.fog.color.copy(bgColor);
+    keyLight.color.setHex(0xf4f9ff);
+    keyLight.intensity = 2.65;
+    rimLight.color.setHex(0x34d399);
+    rimLight.intensity = 1.7;
+    heroLight.intensity = 0;
+
+    const sweepU = smoothstep(0.04, 0.58, u);
+    const flexU = smoothstep(0.62, 0.96, u);
+    sealProgress = sweepU;
+
+    // Clean macro framing: keeps whole cutaway + top ribbon + microfibers nicely framed!
+    camPos.set(
+      lerp(1.45, 0.18, smoothstep(0, 0.65, u)),
+      lerp(2.25, 0.42, smoothstep(0.35, 0.82, u)),
+      lerp(6.1, 5.25, smoothstep(0.25, 0.82, u))
+    );
+    camLook.set(0, lerp(0.25, -0.05, smoothstep(0.35, 0.82, u)), lerp(0.15, 0.95, smoothstep(0.2, 0.82, u)));
+
+    const flexStretch = Math.sin(flexU * Math.PI * 2.0) * 0.18 * (flexU > 0 ? 1 : 0);
+    crackGap = 0.18 + Math.max(0, flexStretch);
+    crackEdgeOp = (1 - sweepU) * 0.5;
+    crackPointLight.color.setHex(0x10b981);
+    crackPointLight.intensity = lerp(2.0, 7.5, sweepU);
+
+    if (u < 0.64) {
+      spatula.visible = true;
+      const zSp = lerp(-1.72, 1.82, sweepU);
+      const liftOut = smoothstep(0.54, 0.63, u) * 1.45;
+      spatula.position.set(0, 0.90 + liftOut, zSp);
+      spatula.rotation.y = Math.sin(sweepU * Math.PI) * 0.08;
+    }
+
+    const fiberShow = smoothstep(0.42, 0.62, u);
+    for (let i = 0; i < fibers.length; i++) {
+      fibers[i].visible = fiberShow > 0.05;
+      fibers[i].scale.set(1, (1.0 + Math.max(0, flexStretch) * 4.8) * fiberShow, 1);
+    }
+
+    setCallout(callouts.fibers, smoothstep(0.08, 0.22, u) * (1 - smoothstep(0.58, 0.68, u)));
+    setCallout(callouts.stretch, smoothstep(0.64, 0.76, u) * (1 - smoothstep(0.92, 1.0, u)));
+  }
+
+  // BEAT 5: HYDROPHOBIC RAIN BOUNCE PROOF
+  else if (beat.id === "hydrophobic") {
+    bgColor.setHex(0x06131c);
+    scene.fog.color.copy(bgColor);
+    keyLight.color.setHex(0xf2f8ff);
+    keyLight.intensity = 2.75;
+    rimLight.color.setHex(0x34d399);
+    rimLight.intensity = 2.1;
+    crackPointLight.color.setHex(0x10b981);
+    crackPointLight.intensity = 6.5;
+    heroLight.intensity = 0;
+
+    camPos.set(lerp(-0.95, 0.85, u), lerp(1.35, 1.95, easeOutCubic(u)), lerp(5.9, 6.6, u));
+    camLook.set(0, 0.22, 0.2);
+
+    crackGap = 0.14;
+    sealProgress = 1.0;
+    rainStrength = 1.0;
+    bounceStrength = 1.0;
+    infilStrength = 0.0;
+    stainOp = 0.0;
+
+    for (const f of fibers) {
+      f.visible = true;
+      f.scale.set(1, 1.05, 1);
+    }
+    shieldGlow.material.opacity = 0.28 + 0.14 * Math.sin(t * 6.5);
+    setCallout(callouts.shield, smoothstep(0.08, 0.24, u) * (1 - smoothstep(0.86, 1.0, u)));
+  }
+
+  // BEAT 6: OFFICIAL BRAND CTA LOCKUP
+  else if (beat.id === "cta") {
+    bgColor.setHex(0x051310);
+    scene.fog.color.copy(bgColor);
+    keyLight.color.setHex(0xfff4d4);
+    keyLight.intensity = 2.2;
+    rimLight.color.setHex(0x34d399);
+    rimLight.intensity = 2.4;
+    crackPointLight.intensity = 0;
+    heroLight.intensity = 38;
+
+    slabGroup.visible = false;
+    heroStage.visible = true;
+    pedestal.visible = false;
+    pedRing.visible = false;
+
+    camPos.set(Math.sin(t * 0.4) * 0.42, 0.25, lerp(7.8, 7.2, u));
+    camLook.set(0, 0.0, 0);
+
+    orbitRing1.rotation.set(0.7 + t * 0.35, t * 0.5, 0.1);
+    orbitRing2.rotation.set(-0.5 - t * 0.25, -t * 0.4, 0.4);
+
+    const ctaPop = easeOutCubic(smoothstep(0.0, 0.16, u));
+    elCtaOverlay.style.opacity = ctaPop.toFixed(3);
+    elCtaOverlay.style.transform = `translateY(${((1 - ctaPop) * 18).toFixed(1)}px)`;
+  }
+
+  // Apply slab separation & hollow glowing crack edges
+  leftHalf.position.x = -crackGap * 0.5;
+  rightHalf.position.x = crackGap * 0.5;
+  crackEdgeLeft.visible = crackEdgeRight.visible = crackEdgeOp > 0.02;
+  crackEdgeLeft.position.x = -crackGap * 0.5;
+  crackEdgeRight.position.x = crackGap * 0.5;
+  crackEdgeLeftMat.opacity = crackEdgeOp;
+  topFissureLine.visible = crackEdgeOp > 0.02 && sealProgress < 0.95;
+  topFissureLine.material.opacity = crackEdgeOp;
+  topFissureLine.scale.x = 1 + crackGap * 5.0;
+
+  ceilingStain.material.opacity = stainOp;
+  if (beat.id !== "hydrophobic") shieldGlow.material.opacity = 0;
+
+  // Apply sealant slices
+  const activeSlices = Math.round(sealProgress * SEAL_SEGMENTS);
+  for (let i = 0; i < SEAL_SEGMENTS; i++) {
+    const show = i < activeSlices;
+    topSealSlices[i].visible = show;
+    cavitySealSlices[i].visible = show;
+    if (show) {
+      topSealSlices[i].scale.x = 1 + crackGap * 1.1;
+      cavitySealSlices[i].scale.x = 1 + crackGap * 4.5;
+    }
+  }
+
+  // Floating luxury motes when Hero Stage is active
+  for (let i = 0; i < moteCount; i++) {
+    if (!heroStage.visible) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      moteInst.setMatrixAt(i, dummy.matrix);
+      continue;
+    }
+    const ms = moteSeeds[i];
+    const my = ((ms.y + t * ms.sp + 4.0) % 8.0) - 4.0;
+    const mx = ms.x + Math.sin(t * 0.8 + ms.ph) * 0.25;
+    const sc = 0.65 + 0.35 * Math.sin(t * 2.5 + ms.ph);
+    dummy.position.set(mx, my, ms.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(sc, sc, sc);
+    dummy.updateMatrix();
+    moteInst.setMatrixAt(i, dummy.matrix);
+  }
+  moteInst.instanceMatrix.needsUpdate = true;
+
+  // 3D Storm Rain streaks
+  for (let i = 0; i < RAIN_COUNT; i++) {
+    const rs = rainSeeds[i];
+    if (rainStrength <= 0.01 || !slabGroup.visible) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      rainInst.setMatrixAt(i, dummy.matrix);
+      continue;
+    }
+    const p = (t * rs.speed + rs.phase) % 1.0;
+    const ry = lerp(6.2, 0.90, p);
+    dummy.position.set(rs.x, ry, rs.z);
+    dummy.rotation.set(0, 0, -0.05);
+    dummy.scale.set(1, rainStrength, 1);
+    dummy.updateMatrix();
+    rainInst.setMatrixAt(i, dummy.matrix);
+  }
+  rainInst.instanceMatrix.needsUpdate = true;
+
+  // Vivid X-Ray Water Droplets inside the hollow jagged crack & dripping out the ceiling!
+  for (let i = 0; i < DROP_COUNT; i++) {
+    const ds = dropSeeds[i];
+    if (infilStrength <= 0.01 || !slabGroup.visible) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      dropInst.setMatrixAt(i, dummy.matrix);
+      continue;
+    }
+    const p = (t * 0.46 + ds.phase) % 1.0;
+    let dx, dy, sy = ds.scale;
+    if (p < 0.66) {
+      const cu = p / 0.66;
+      dx = crackXAtStatic(cu);
+      dy = lerp(0.78, -0.90, cu);
+      sy = ds.scale * 1.25;
+    } else {
+      const du = (p - 0.66) / 0.34;
+      dx = crackXAtStatic(1.0);
+      dy = -0.94 - du * du * 1.95;
+      sy = ds.scale * (1.2 + du * 1.1);
+    }
+    dummy.position.set(dx, dy, ds.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(ds.scale * infilStrength, sy * infilStrength, ds.scale * infilStrength);
+    dummy.updateMatrix();
+    dropInst.setMatrixAt(i, dummy.matrix);
+  }
+  dropInst.instanceMatrix.needsUpdate = true;
+
+  // Hydrophobic Bouncing Beads & Impact Ripples (Beat 5)
+  for (let i = 0; i < BOUNCE_COUNT; i++) {
+    const rs = rainSeeds[i * 3];
+    if (bounceStrength <= 0.01 || !slabGroup.visible) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      bounceInst.setMatrixAt(i, dummy.matrix);
+      continue;
+    }
+    const p = (t * 1.45 + rs.phase) % 1.0;
+    const bx = rs.x * 0.65 + rs.bounceDir * p * 0.95;
+    const by = 0.93 + Math.sin(p * Math.PI) * 1.15;
+    const bz = rs.z * 0.68 + rs.bounceZ * p * 0.60;
+    const sc = (1 - p * 0.55) * bounceStrength;
+    dummy.position.set(bx, by, bz);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(sc, sc, sc);
+    dummy.updateMatrix();
+    bounceInst.setMatrixAt(i, dummy.matrix);
+  }
+  bounceInst.instanceMatrix.needsUpdate = true;
+
+  for (let i = 0; i < RING_COUNT; i++) {
+    const item = ringMeshes[i];
+    if (bounceStrength <= 0.01 || !slabGroup.visible) {
+      item.mesh.material.opacity = 0;
+      continue;
+    }
+    const p = (t * 1.55 + item.seed.phase) % 1.0;
+    item.mesh.position.set(item.seed.x * 0.62, 0.92, item.seed.z * 0.62);
+    const sc = 0.45 + p * 2.9;
+    item.mesh.scale.set(sc, sc, 1);
+    item.mesh.material.opacity = (1 - p) * 0.85 * bounceStrength;
+  }
+
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+  updateCaptions(t, beat.id);
+
+  renderer.render(scene, camera);
+};
+
+window.renderAtTime(0);
+window.__SCENE_READY = true;
+</script>
+</body>
+</html>

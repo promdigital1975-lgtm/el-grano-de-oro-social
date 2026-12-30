@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "brand": {
+    "name": "El Grano de Oro",
+    "short_name": "El Grano de Oro",
+    "tagline": "Semillas de Ajonjolí · 100% Natural",
+    "rif": "",
+    "city": "Venezuela",
+    "country": "Venezuela",
+    "location": "Envíos y entregas a nivel nacional",
+    "website": "https://granodeoro-menu.cloud.run/",
+    "website_domain": "granodeoro-menu.cloud.run",
+    "website_spoken": "el grano de oro",
+    "whatsapp_display": "+58 412-489-8245",
+    "whatsapp_e164": "584124898245",
+    "promo_line": "Detal y al mayor · Pureza, aroma y frescura directo del campo a tu mesa",
+    "delivery_line": "Pedidos por WhatsApp y envíos disponibles",
+    "delivery_short": "Detal y Al Mayor",
+    "cta_spoken": "Escríbenos por WhatsApp al 0412-489-8245 o visita nuestro catálogo en línea de El Grano de Oro."
+  },
+  "social": {
+    "instagram_handle": "@elgranodeoro_ve",
+    "instagram_id": "PEGAR_IG_BUSINESS_ID",
+    "facebook_page_id": "",
+    "tiktok_handle": "@elgranodeoro_ve",
+    "tiktok_match_keyword": "granodeoro",
+    "base_hashtags": [
+      "#ElGranoDeOro",
+      "#Ajonjoli",
+      "#SemillasDeAjonjoli",
+      "#100PorCientoNatural",
+      "#Venezuela"
+    ],
+    "tiktok_base_hashtags": [
+      "#ElGranoDeOro",
+      "#Ajonjoli",
+      "#RecetasSaludables",
+      "#TikTokVenezuela"
+    ],
+    "footer_hashtags": [
+      "#SaludNatural",
+      "#Tahini",
+      "#AlMayorYDetal"
+    ]
+  },
+  "catalog": {
+    "woocommerce_store_api": "",
+    "logo_url": "https://res.cloudinary.com/anljc6uz/image/upload/v1798503153/el-grano-de-oro/brand/logo_el_grano_de_oro.jpg"
+  },
+  "assets": {
+    "logo_default": "assets/brand/logo-el-grano-de-oro.png",
+    "logo_transparent": "assets/brand/logo-el-grano-de-oro.png",
+    "logo_white_border": "assets/brand/logo-el-grano-de-oro.png",
+    "avatar_default": "assets/avatar/avatar_betel_1.jpg",
+    "avatar_role_label": "ASESORA DE VENTAS",
+    "outro_mp4": "assets/brand/outro_oficial_betel.mp4"
+  },
+  "palette": {
+    "primary": "#C89B3C",
+    "secondary": "#3D2B1F",
+    "accent": "#E6B85C",
+    "dark_bg": "#1B140E",
+    "light_bg": "#FAF6EE"
+  },
+  "voice": {
+    "primary_voice": "es-VE-PaolaNeural",
+    "fallback_voice": "es-CO-SalomeNeural",
+    "rate": "-6%",
+    "pitch": "+0Hz",
+    "phonetic_replacements": [
+      ["\\bgranodeoro-menu\\.cloud\\.run\\b", "el grano de oro"]
+    ]
+  },
+  "rules": {
+    "pause_waterproofing_videos": false,
+    "checkerboard_grid": true,
+    "avatar_alternation": false,
+    "weekly_family_cooldown_days": 5
+  }
+}

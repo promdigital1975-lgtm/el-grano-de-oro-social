@@ -1,0 +1,25 @@
+{
+  "brand": "El Grano de Oro",
+  "timezone": "America/Caracas (VET, UTC-4)",
+  "catalog_source": "https://granodeoro-menu.cloud.run/",
+  "rotation_rule": "Publicar todos los productos y beneficios de El Grano de Oro sin repetir el mismo día ni repetir producto hasta completar el catálogo y reiniciar el ciclo.",
+  "feed_posts": {
+    "frequency": "Diario (Lunes a Domingo)",
+    "count_per_day": 1,
+    "peak_time_vet": "11:00 AM",
+    "platforms": ["Instagram (@elgranodeoro_ve)"]
+  },
+  "carousels": {
+    "frequency": "2 veces por semana",
+    "days": ["Martes", "Jueves"],
+    "peak_time_vet": "6:30 PM",
+    "platforms": ["Instagram (@elgranodeoro_ve)"]
+  },
+  "videos": {
+    "frequency": "1 vez por semana",
+    "days": ["Sábado"],
+    "peak_time_vet": "6:30 PM",
+    "platforms": ["Instagram Reels (@elgranodeoro_ve)"],
+    "format": "1080x1920 (9:16), voz femenina venezolana (es-VE-PaolaNeural), subtítulos limpios y llamado a la acción a WhatsApp"
+  }
+}

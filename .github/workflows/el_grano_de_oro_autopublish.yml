@@ -1,0 +1,63 @@
+name: El Grano de Oro Auto-Publish (Hora Venezuela VET)
+
+on:
+  schedule:
+    # 11:00 AM VET (15:00 UTC) - Diario: 1 publicación en el feed de Instagram (@elgranodeoro_ve)
+    - cron: "0 15 * * *"
+    # 6:30 PM VET (22:30 UTC) - Martes (2) y Jueves (4): Carrusel Profesional
+    - cron: "30 22 * * 2,4"
+    # 6:30 PM VET (22:30 UTC) - Sábado (6): Video Reel
+    - cron: "30 22 * * 6"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Bloque a publicar (1, carousel o video)"
+        required: true
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji fonts-dejavu-core fonts-liberation
+          pip install -q playwright pillow edge-tts numpy
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Determine slot and publish
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
+          TERABOX_NDUS_COOKIE: ${{ secrets.TERABOX_NDUS_COOKIE }}
+        run: |
+          SLOT="${{ github.event.inputs.slot }}"
+          if [ -z "$SLOT" ]; then
+            case "${{ github.event.schedule }}" in
+              "0 15 * * *") SLOT="1" ;;
+              "30 22 * * 2,4") SLOT="carousel" ;;
+              "30 22 * * 6") SLOT="video" ;;
+            esac
+          fi
+          python3 auto_publish_slot.py --slot "$SLOT"
+
+      - name: Save updated rotation state (no repeats)
+        run: |
+          git config user.name "ElGranoDeOroBot"
+          git config user.email "bot@elgranodeoro.com"
+          git add data/rotation_state.json data/music_rotation.json output/queue/ || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update rotation state after auto-publish"
+            git pull --rebase --autostash origin main
+            git push
+          fi

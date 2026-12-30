@@ -1,0 +1,19 @@
+{
+  "role": "Influencer Virtual Oficial de Betel Colores",
+  "brand": "Betel Colores — Tu aliado en el Color",
+  "voice_tts": "en-US-AvaMultilingualNeural",
+  "voice_accent": "Español latinoamericano comercial HD (cálida, natural, respiración real y masterización broadcast sin pitch-warp)",
+  "reference_images": {
+    "headshot": "/home/antigravity/betel-colores-social/assets/avatar/avatar_betel_1.jpg",
+    "turnaround_4views": "/home/antigravity/betel-colores-social/assets/avatar/avatar_betel_2.jpg",
+    "store_sample_betelflex": "/home/antigravity/betel-colores-social/assets/avatar/avatar_betel_betelflex_store.jpg"
+  },
+  "uniform": "Camisa negra manga corta con cuello y vivos naranja/rojo, logo Bet-el Colores bordado en pecho izquierdo, 'www.betelcolores.com' en la espalda, jean azul y zapatos negros.",
+  "usage_rules": [
+    "REGLA ESTRICTA: NUNCA cambiar el uniforme oficial del avatar (siempre camisa negra manga corta con cuello y vivos naranja/rojo, logo Bet-el Colores en pecho izquierdo y jean azul).",
+    "Usar como embajadora e influencer virtual en flyers, historias 9:16 y videos diarios.",
+    "Combinar siempre con envases reales sin fondo blanco de https://betelcolores.com/shop/.",
+    "Alternar flyers de ambiente arquitectónico de lujo con flyers protagonizados por la influencer en tienda o en el hogar.",
+    "Cerrar videos con assets/brand/outro_oficial_betel.mp4 y llamado a WhatsApp Asesoría GRATIS (+58 414-297-2056) y betelcolores.com."
+  ]
+}

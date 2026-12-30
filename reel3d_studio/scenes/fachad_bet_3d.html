@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=540, initial-scale=1.0" />
+<title>Betel Colores — Fachad-Bet Exteriores 3D Viral Reel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 540px;
+    height: 960px;
+    overflow: hidden;
+    background: #0c0f16;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 540px;
+    height: 960px;
+    overflow: hidden;
+  }
+  #gl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 540px;
+    height: 960px;
+    display: block;
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(6,10,16,0.72) 0%, rgba(6,10,16,0.0) 20%, rgba(6,10,16,0.0) 68%, rgba(6,10,16,0.86) 100%),
+      radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 52%, rgba(4,8,14,0.48) 100%);
+  }
+
+  /* Top safe-zone HUD */
+  .hud-top {
+    position: absolute;
+    top: 34px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .brand-logo {
+    height: 46px;
+    width: auto;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));
+  }
+  .phase-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(10, 16, 24, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #f8fafc;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .phase-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f59e0b;
+    box-shadow: 0 0 10px #f59e0b;
+  }
+
+  /* Frame-0 Hook Banner */
+  .hook-banner {
+    position: absolute;
+    top: 98px;
+    left: 22px;
+    right: 22px;
+    text-align: center;
+    z-index: 18;
+    pointer-events: none;
+  }
+  .hook-kicker {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #ea580c, #f59e0b);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.5);
+  }
+  .hook-title {
+    font-size: 29px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.4px;
+    text-transform: uppercase;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+  }
+  .hook-title span {
+    color: #fbbf24;
+  }
+
+  /* Scientific Callouts */
+  .callout-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 16;
+  }
+  .callout {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    background: rgba(8, 14, 24, 0.88);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    opacity: 0;
+  }
+  .callout .c-bar {
+    width: 4px;
+    height: 26px;
+    border-radius: 3px;
+    background: #f59e0b;
+  }
+  .callout .c-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .callout .c-val {
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+
+  /* Hero Product Showcase (Beat 3) */
+  .hero-product-wrap {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: 280px;
+    transform: translate(-50%, -50%) scale(0.86);
+    opacity: 0;
+    z-index: 15;
+    pointer-events: none;
+    text-align: center;
+  }
+  .hero-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 340px;
+    height: 340px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, rgba(16, 185, 129, 0.26) 45%, rgba(0,0,0,0) 72%);
+    filter: blur(14px);
+  }
+  .hero-bottle {
+    position: relative;
+    width: 246px;
+    height: auto;
+    filter: drop-shadow(0 26px 32px rgba(0,0,0,0.85)) drop-shadow(0 0 22px rgba(251, 191, 36, 0.30));
+  }
+  .hero-chips {
+    position: relative;
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+  .hero-chip {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(6, 78, 59, 0.92);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #fefce8;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Viral Kinetic Captions */
+  .caption-zone {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 106px;
+    display: flex;
+    justify-content: center;
+    z-index: 25;
+    pointer-events: none;
+  }
+  .caption-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 5px;
+    max-width: 484px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: rgba(6, 12, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+  }
+  .cap-word {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: 0.4px;
+    color: rgba(241, 245, 249, 0.88);
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 1px 2px;
+  }
+  .cap-word.active {
+    color: #34d399;
+    transform: scale(1.08);
+    margin: 0 4px;
+    text-shadow: 0 0 16px rgba(52, 211, 153, 0.75);
+  }
+  .cap-word.active.warn {
+    color: #fbbf24;
+    text-shadow: 0 0 16px rgba(251, 191, 36, 0.75);
+  }
+
+  /* Beat 6 Official CTA Lockup */
+  .cta-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 96px 28px 34px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cta-badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #059669, #d97706);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.42);
+    margin-bottom: 12px;
+  }
+  .cta-headline {
+    font-size: 29px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.06;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+    text-shadow: 0 4px 16px rgba(0,0,0,0.75);
+  }
+  .cta-headline span { color: #fbbf24; }
+  .cta-product {
+    width: 206px;
+    height: auto;
+    margin: 4px 0 16px;
+    filter: drop-shadow(0 18px 26px rgba(0,0,0,0.82)) drop-shadow(0 0 24px rgba(251, 191, 36, 0.35));
+  }
+  .cta-cards {
+    width: 100%;
+    max-width: 446px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cta-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 13px;
+    background: rgba(9, 22, 30, 0.90);
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+  }
+  .cta-card.gold {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(251, 191, 36, 0.22));
+    border-color: rgba(251, 191, 36, 0.62);
+  }
+  .cta-card-k {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .cta-card-v {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  .cta-footer {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.16);
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+
+  .progress-track {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.14);
+    overflow: hidden;
+    z-index: 30;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #34d399, #fbbf24);
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/reel3d_studio/node_modules/three/build/three.module.js",
+    "three/addons/": "/reel3d_studio/node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Top Brand Chrome -->
+  <div class="hud-top">
+    <img class="brand-logo" src="/assets/brand/logo-betel-white-border.png" alt="Betel Colores" />
+    <div class="phase-pill" id="phase-pill">
+      <span class="phase-dot" id="phase-dot"></span>
+      <span id="phase-text">RAYOS X 3D • FACHADA</span>
+    </div>
+  </div>
+
+  <!-- Frame-0 Hook Banner -->
+  <div class="hook-banner" id="hook-banner">
+    <div class="hook-kicker">SOL UV • EXTERIORES</div>
+    <div class="hook-title">¿TU FACHADA SE <span>DECOLORA</span><br/>Y SE DESCASCARA?</div>
+  </div>
+
+  <!-- Scientific Callouts -->
+  <div class="callout-layer">
+    <div class="callout" id="co-uv" style="top: 126px; left: 24px;">
+      <div class="c-bar" style="background:#f59e0b;"></div>
+      <div>
+        <div class="c-label">RADIACIÓN SOLAR UV</div>
+        <div class="c-val">QUEMA Y AGRIETA PINTURAS COMUNES</div>
+      </div>
+    </div>
+    <div class="callout" id="co-mold" style="top: 642px; right: 24px;">
+      <div class="c-bar" style="background:#ef4444;"></div>
+      <div>
+        <div class="c-label">POROS ABIERTOS</div>
+        <div class="c-val">HUMEDAD + MANCHAS Y HONGOS</div>
+      </div>
+    </div>
+    <div class="callout" id="co-roller" style="top: 126px; left: 24px;">
+      <div class="c-bar" style="background:#34d399;"></div>
+      <div>
+        <div class="c-label">ACROVINÍLICA TIPO A DELUXE</div>
+        <div class="c-val">ALTO CUBRIMIENTO EN MENOS MANOS</div>
+      </div>
+    </div>
+    <div class="callout" id="co-shield" style="top: 126px; left: 24px;">
+      <div class="c-bar" style="background:#fbbf24;"></div>
+      <div>
+        <div class="c-label">ESCUDO UV + HIDROREPELENTE</div>
+        <div class="c-val">FUNGISTÁTICO • 25–30 m² / GALÓN</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Product Showcase (Beat 3) -->
+  <div class="hero-product-wrap" id="hero-product-wrap">
+    <div class="hero-glow"></div>
+    <img class="hero-bottle" src="/assets/cutouts/500_cutout.png" alt="FACHAD-BET EXTERIORES" />
+    <div class="hero-chips">
+      <div class="hero-chip">Tipo A Deluxe</div>
+      <div class="hero-chip">Protección UV</div>
+    </div>
+  </div>
+
+  <!-- Kinetic Captions -->
+  <div class="caption-zone" id="caption-zone">
+    <div class="caption-pill" id="caption-pill"></div>
+  </div>
+
+  <!-- Beat 6 Official CTA Lockup -->
+  <div class="cta-overlay" id="cta-overlay">
+    <div class="cta-badge">BETEL COLORES • PINTURA TIPO A DELUXE</div>
+    <div class="cta-headline"><span>FACHAD-BET</span> EXTERIORES</div>
+    <img class="cta-product" src="/assets/cutouts/500_cutout.png" alt="FACHAD-BET EXTERIORES" />
+    <div class="cta-cards">
+      <div class="cta-card gold">
+        <div>
+          <div class="cta-card-k">ENVÍO INMEDIATO</div>
+          <div class="cta-card-v">DELIVERY GRATIS EN MARACAY</div>
+        </div>
+        <div style="font-size:20px;">🚚</div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <div class="cta-card-k">PEDIDOS WHATSAPP</div>
+          <div class="cta-card-v">+58 414-297-2056</div>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#34d399;">24/7</div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <div class="cta-card-k">CATÁLOGO ONLINE</div>
+          <div class="cta-card-v">www.betelcolores.com</div>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#fbbf24;">@betelcolores</div>
+      </div>
+    </div>
+    <div class="cta-footer">
+      <span>Síguenos @betelcolores</span>
+      <span>RiF: J502377867</span>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+
+const timelineRes = await fetch("/output/reel3d_fachad_bet/timeline.json");
+const TIMELINE = await timelineRes.json();
+const BEATS = {};
+for (const b of TIMELINE.beats) BEATS[b.id] = b;
+
+// ============================================================
+// 1. RENDERER, SCENE & STUDIO LIGHTING
+// ============================================================
+const W = 540, H = 960;
+const canvas = document.getElementById("gl-canvas");
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  preserveDrawingBuffer: true,
+  powerPreference: "high-performance",
+});
+renderer.setPixelRatio(window.devicePixelRatio || 2);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
+const scene = new THREE.Scene();
+const bgColor = new THREE.Color(0x0d1522);
+scene.background = bgColor;
+scene.fog = new THREE.FogExp2(0x0d1522, 0.038);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnv = new RoomEnvironment();
+scene.environment = pmrem.fromScene(roomEnv, 0.05).texture;
+scene.environmentIntensity = 0.55;
+roomEnv.dispose();
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 100);
+
+const hemiLight = new THREE.HemisphereLight(0xffe8c2, 0x1a2433, 0.92);
+scene.add(hemiLight);
+
+const sunKey = new THREE.DirectionalLight(0xfff1d6, 2.7);
+sunKey.position.set(5.5, 7.5, 5.5);
+sunKey.castShadow = true;
+sunKey.shadow.mapSize.set(1024, 1024);
+sunKey.shadow.camera.left = -5;
+sunKey.shadow.camera.right = 5;
+sunKey.shadow.camera.top = 5;
+sunKey.shadow.camera.bottom = -5;
+sunKey.shadow.normalBias = 0.025;
+scene.add(sunKey);
+
+const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.3);
+rimLight.position.set(-5.0, 3.0, -3.5);
+scene.add(rimLight);
+
+const accentLight = new THREE.PointLight(0xf59e0b, 14, 10, 2);
+accentLight.position.set(2.2, 2.6, 3.2);
+scene.add(accentLight);
+
+// ============================================================
+// 2. DYNAMIC PROCEDURAL FACADE TEXTURE (Weathered -> Freshly Painted!)
+// ============================================================
+const TEX_SZ = 512;
+
+function buildWeatheredCanvas() {
+  const c = document.createElement("canvas");
+  c.width = c.height = TEX_SZ;
+  const ctx = c.getContext("2d");
+  const rng = mulberry32(5511);
+
+  // Chalky sun-bleached dull beige-gray facade base
+  ctx.fillStyle = "#8a857a";
+  ctx.fillRect(0, 0, TEX_SZ, TEX_SZ);
+
+  // Sun-bleached chalk patches + moisture streaks
+  for (let i = 0; i < 420; i++) {
+    const x = rng() * TEX_SZ, y = rng() * TEX_SZ;
+    const r = 12 + rng() * 54;
+    const chalk = rng() > 0.45;
+    ctx.fillStyle = chalk
+      ? `rgba(176, 168, 152, ${0.08 + rng() * 0.12})`
+      : `rgba(82, 74, 64, ${0.08 + rng() * 0.14})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Organic damp & mold patches near top cornice and bottom plinth
+  for (let i = 0; i < 64; i++) {
+    const x = rng() * TEX_SZ;
+    const y = rng() > 0.48 ? (rng() * 145) : (TEX_SZ - rng() * 165);
+    const rad = 22 + rng() * 58;
+    const g = ctx.createRadialGradient(x, y, 2, x, y, rad);
+    g.addColorStop(0, "rgba(46, 54, 42, 0.36)");
+    g.addColorStop(0.55, "rgba(56, 58, 48, 0.16)");
+    g.addColorStop(1, "rgba(56, 58, 48, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Peeling blister scars (exposed dark gray cement under flaky paint)
+  for (let i = 0; i < 24; i++) {
+    const cx = 40 + rng() * (TEX_SZ - 80), cy = 50 + rng() * (TEX_SZ - 100);
+    const rad = 10 + rng() * 24;
+    ctx.fillStyle = "rgba(62, 65, 70, 0.72)";
+    ctx.beginPath();
+    for (let s = 0; s < 7; s++) {
+      const a = (s / 7) * Math.PI * 2;
+      const rr = rad * (0.65 + rng() * 0.55);
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(215, 208, 195, 0.65)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Hairline crazing cracks
+  ctx.strokeStyle = "rgba(42, 40, 38, 0.55)";
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 18; i++) {
+    let x = rng() * TEX_SZ, y = rng() * TEX_SZ;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (let s = 0; s < 6; s++) {
+      x += (rng() - 0.5) * 44; y += (rng() - 0.5) * 44;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  return c;
+}
+
+function buildFreshPaintCanvas() {
+  const c = document.createElement("canvas");
+  c.width = c.height = TEX_SZ;
+  const ctx = c.getContext("2d");
+  const rng = mulberry32(8822);
+
+  // Lush luxury modern architectural Warm Champagne-Ivory / Pearl Cream facade!
+  const grad = ctx.createLinearGradient(0, 0, TEX_SZ, TEX_SZ);
+  grad.addColorStop(0, "#f6efe2");
+  grad.addColorStop(0.5, "#efe4cf");
+  grad.addColorStop(1, "#e7d8be");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, TEX_SZ, TEX_SZ);
+
+  // Subtle fine velvety architectural stucco micro-grain
+  for (let i = 0; i < 3200; i++) {
+    const x = rng() * TEX_SZ, y = rng() * TEX_SZ;
+    const bright = rng() > 0.5;
+    ctx.fillStyle = bright ? "rgba(255,255,255,0.16)" : "rgba(186,168,140,0.12)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+  return c;
+}
+
+function buildStuccoBump() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d");
+  const rng = mulberry32(1234);
+  ctx.fillStyle = "#808080";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 4000; i++) {
+    const v = 90 + rng() * 75;
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(rng() * 256, rng() * 256, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+const weatheredCvs = buildWeatheredCanvas();
+const freshCvs = buildFreshPaintCanvas();
+const liveWallCvs = document.createElement("canvas");
+liveWallCvs.width = liveWallCvs.height = TEX_SZ;
+const liveCtx = liveWallCvs.getContext("2d");
+liveCtx.drawImage(weatheredCvs, 0, 0);
+
+const liveWallTex = new THREE.CanvasTexture(liveWallCvs);
+liveWallTex.colorSpace = THREE.SRGBColorSpace;
+const stuccoBump = buildStuccoBump();
+
+// Updates live facade canvas given 3 vertical roller strip coverage values [0..1]
+function updatePaintedWallCanvas(s0, s1, s2) {
+  liveCtx.drawImage(weatheredCvs, 0, 0);
+  const strips = [
+    { x: 0, w: Math.ceil(TEX_SZ * 0.35), p: s0, dirUp: true },
+    { x: Math.floor(TEX_SZ * 0.33), w: Math.ceil(TEX_SZ * 0.36), p: s1, dirUp: false },
+    { x: Math.floor(TEX_SZ * 0.66), w: Math.ceil(TEX_SZ * 0.35), p: s2, dirUp: true },
+  ];
+  for (const st of strips) {
+    if (st.p <= 0.001) continue;
+    const h = Math.ceil(TEX_SZ * clamp(st.p, 0, 1));
+    const sy = st.dirUp ? (TEX_SZ - h) : 0;
+    liveCtx.drawImage(freshCvs, st.x, sy, st.w, h, st.x, sy, st.w, h);
+    // Soft glossy wet paint leading edge while rolling!
+    if (st.p > 0.02 && st.p < 0.98) {
+      const edgeY = st.dirUp ? sy : (sy + h - 8);
+      liveCtx.fillStyle = "rgba(255, 253, 245, 0.55)";
+      liveCtx.fillRect(st.x, edgeY, st.w, 8);
+    }
+  }
+  liveWallTex.needsUpdate = true;
+}
+
+// ============================================================
+// 3. 3D ARCHITECTURAL HOUSE FACADE + WINDOW + STONE PLINTH
+// ============================================================
+const facadeGroup = new THREE.Group();
+scene.add(facadeGroup);
+
+const WALL_W = 4.6, WALL_H = 3.8, WALL_D = 0.45;
+const wallSideMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
+const wallFrontMat = new THREE.MeshStandardMaterial({
+  map: liveWallTex,
+  bumpMap: stuccoBump,
+  bumpScale: 0.03,
+  roughness: 0.68,
+  metalness: 0.03,
+});
+const facadeWall = new THREE.Mesh(
+  new THREE.BoxGeometry(WALL_W, WALL_H, WALL_D),
+  [wallSideMat, wallSideMat, wallSideMat, wallSideMat, wallFrontMat, wallSideMat]
+);
+facadeWall.castShadow = true;
+facadeWall.receiveShadow = true;
+facadeGroup.add(facadeWall);
+
+// Roof overhang cornice (modern dark charcoal concrete)
+const corniceMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.12 });
+const cornice = new THREE.Mesh(new THREE.BoxGeometry(WALL_W + 0.5, 0.28, 1.05), corniceMat);
+cornice.position.set(0, WALL_H / 2 + 0.14, 0.25);
+cornice.castShadow = true;
+facadeGroup.add(cornice);
+
+// Modern stone base plinth
+const plinthMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, metalness: 0.08 });
+const plinth = new THREE.Mesh(new THREE.BoxGeometry(WALL_W + 0.24, 0.52, 0.62), plinthMat);
+plinth.position.set(0, -WALL_H / 2 - 0.26, 0.06);
+plinth.receiveShadow = true;
+facadeGroup.add(plinth);
+
+// Architectural dark-bronze framed window on right side of facade
+const winGroup = new THREE.Group();
+winGroup.position.set(1.22, 0.28, WALL_D / 2 + 0.03);
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x1c2128, metalness: 0.78, roughness: 0.28 });
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0x132c42,
+  emissive: 0x1e3a5f,
+  emissiveIntensity: 0.45,
+  roughness: 0.08,
+  metalness: 0.15,
+  clearcoat: 1.0,
+});
+const winBack = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.56, 0.06), glassMat);
+const wTop = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.10, 0.14), frameMat); wTop.position.y = 0.80;
+const wBot = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.12, 0.20), frameMat); wBot.position.y = -0.80;
+const wL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.66, 0.14), frameMat); wL.position.x = -0.62;
+const wR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.66, 0.14), frameMat); wR.position.x = 0.62;
+const wMullion = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.56, 0.10), frameMat);
+winGroup.add(winBack, wTop, wBot, wL, wR, wMullion);
+facadeGroup.add(winGroup);
+
+// Peeling 3D paint flakes (curling outward on weathered left/center facade in Beats 1-2)
+const flakeRng = mulberry32(3131);
+const FLAKE_COUNT = 26;
+const flakeGeo = new THREE.BoxGeometry(0.22, 0.16, 0.014);
+const flakeMat = new THREE.MeshStandardMaterial({ color: 0xbcb3a2, roughness: 0.88 });
+const flakeInst = new THREE.InstancedMesh(flakeGeo, flakeMat, FLAKE_COUNT);
+const flakeSeeds = [];
+for (let i = 0; i < FLAKE_COUNT; i++) {
+  flakeSeeds.push({
+    x: lerp(-1.95, 0.45, flakeRng()),
+    y: lerp(-1.35, 1.35, flakeRng()),
+    rotZ: (flakeRng() - 0.5) * 1.4,
+    curl: 0.25 + flakeRng() * 0.55,
+    scale: 0.65 + flakeRng() * 0.75,
+  });
+}
+facadeGroup.add(flakeInst);
+
+// ============================================================
+// 4. 3D UV SUNBEAMS, DEFLECTED SHIELD RAYS & RAIN BEADING
+// ============================================================
+const uvGroup = new THREE.Group();
+scene.add(uvGroup);
+
+// Glowing Sun Orb top-right
+const sunOrb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.48, 24, 24),
+  new THREE.MeshBasicMaterial({ color: 0xfde047 })
+);
+sunOrb.position.set(2.5, 3.6, 2.2);
+uvGroup.add(sunOrb);
+
+const UV_COUNT = 7;
+const uvIncoming = [];
+const uvReflected = [];
+const uvImpactRings = [];
+
+const uvRayMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.82 });
+const uvBounceMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85 });
+
+for (let i = 0; i < UV_COUNT; i++) {
+  const targetX = lerp(-1.7, 0.8, i / (UV_COUNT - 1));
+  const targetY = lerp(-0.9, 1.25, ((i * 0.618) % 1));
+  const hitPt = new THREE.Vector3(targetX, targetY, WALL_D / 2 + 0.08);
+  const srcPt = new THREE.Vector3(targetX + 2.4, targetY + 2.7, WALL_D / 2 + 2.0);
+  const reflPt = new THREE.Vector3(targetX - 1.9, targetY + 2.5, WALL_D / 2 + 2.3);
+
+  const incDir = new THREE.Vector3().subVectors(hitPt, srcPt);
+  const incLen = incDir.length();
+  const incMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, incLen, 10), uvRayMat.clone());
+  incMesh.position.copy(srcPt).addScaledVector(incDir, 0.5);
+  incMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), incDir.clone().normalize());
+  uvGroup.add(incMesh);
+  uvIncoming.push({ mesh: incMesh, srcPt, hitPt, phase: i / UV_COUNT });
+
+  const refDir = new THREE.Vector3().subVectors(reflPt, hitPt);
+  const refLen = refDir.length();
+  const refMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.026, refLen, 10), uvBounceMat.clone());
+  refMesh.position.copy(hitPt).addScaledVector(refDir, 0.5);
+  refMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), refDir.clone().normalize());
+  refMesh.visible = false;
+  uvGroup.add(refMesh);
+  uvReflected.push(refMesh);
+
+  const rMesh = new THREE.Mesh(
+    new THREE.RingGeometry(0.09, 0.14, 24),
+    new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0, side: THREE.DoubleSide })
+  );
+  rMesh.position.copy(hitPt);
+  uvGroup.add(rMesh);
+  uvImpactRings.push(rMesh);
+}
+
+// Shimmering Golden-Emerald 3D UV Shield Plane hugging freshly painted facade (Beat 5)
+const uvShieldPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(WALL_W + 0.06, WALL_H + 0.06),
+  new THREE.MeshPhysicalMaterial({
+    color: 0x34d399,
+    emissive: 0x10b981,
+    emissiveIntensity: 0.4,
+    transparent: true,
+    opacity: 0,
+    roughness: 0.1,
+    clearcoat: 1.0,
+    side: THREE.DoubleSide,
+  })
+);
+uvShieldPlane.position.set(0, 0, WALL_D / 2 + 0.06);
+facadeGroup.add(uvShieldPlane);
+
+// Hydro-repellent Rain Beads gliding & bouncing off painted wall (Beat 5)
+const rainRng = mulberry32(7272);
+const DROP_COUNT = 68;
+const dropGeo = new THREE.SphereGeometry(0.072, 12, 10);
+const dropMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0284c7,
+  emissive: 0x38bdf8,
+  emissiveIntensity: 0.95,
+  roughness: 0.04,
+  clearcoat: 1.0,
+});
+const dropInst = new THREE.InstancedMesh(dropGeo, dropMat, DROP_COUNT);
+facadeGroup.add(dropInst);
+const dropSeeds = [];
+for (let i = 0; i < DROP_COUNT; i++) {
+  dropSeeds.push({
+    x: lerp(-2.1, 1.9, rainRng()),
+    y: lerp(-1.5, 1.7, rainRng()),
+    phase: rainRng(),
+    speed: 0.8 + rainRng() * 0.65,
+    bounceX: (rainRng() - 0.5) * 0.6,
+  });
+}
+
+// ============================================================
+// 5. DETAILED 3D SPINNING PAINT ROLLER (Beat 4 — ASMR Painting!)
+// ============================================================
+const rollerGroup = new THREE.Group();
+facadeGroup.add(rollerGroup);
+
+// Plush paint-loaded roller nap texture so rotation is visibly spinning!
+const napCvs = document.createElement("canvas");
+napCvs.width = napCvs.height = 256;
+const nctx = napCvs.getContext("2d");
+nctx.fillStyle = "#f5ecd8";
+nctx.fillRect(0, 0, 256, 256);
+const nRng = mulberry32(9911);
+for (let i = 0; i < 1800; i++) {
+  const shade = nRng() > 0.5 ? "rgba(255,255,255,0.45)" : "rgba(205,186,154,0.35)";
+  nctx.fillStyle = shade;
+  nctx.fillRect(nRng() * 256, nRng() * 256, 6, 3);
+}
+const napTex = new THREE.CanvasTexture(napCvs);
+napTex.colorSpace = THREE.SRGBColorSpace;
+napTex.wrapS = napTex.wrapT = THREE.RepeatWrapping;
+
+const rollerCyl = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.24, 0.24, 1.48, 32),
+  new THREE.MeshStandardMaterial({ map: napTex, roughness: 0.65, metalness: 0.02 })
+);
+rollerCyl.rotation.z = Math.PI / 2;
+rollerCyl.castShadow = true;
+
+// End caps
+const capMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.4 });
+const capL = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 24), capMat);
+capL.rotation.z = Math.PI / 2; capL.position.x = -0.74;
+const capR = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 24), capMat);
+capR.rotation.z = Math.PI / 2; capR.position.x = 0.74;
+
+// Curved chrome wire arm
+const wireCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.78, 0, 0),
+  new THREE.Vector3(-0.88, -0.05, 0.22),
+  new THREE.Vector3(-0.42, -0.42, 0.44),
+  new THREE.Vector3(0.0, -0.78, 0.62),
+]);
+const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.94, roughness: 0.14 });
+const wireArm = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 28, 0.032, 12, false), chromeMat);
+wireArm.castShadow = true;
+
+// Ergonomic Betel emerald handle + gold collar
+const rHandlePts = [
+  new THREE.Vector2(0.055, 0.0),
+  new THREE.Vector2(0.075, 0.14),
+  new THREE.Vector2(0.092, 0.48),
+  new THREE.Vector2(0.10, 0.82),
+  new THREE.Vector2(0.072, 0.98),
+  new THREE.Vector2(0.001, 1.04),
+];
+const rHandle = new THREE.Mesh(
+  new THREE.LatheGeometry(rHandlePts, 28),
+  new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.42 })
+);
+rHandle.position.set(0, -0.78, 0.62);
+rHandle.rotation.x = Math.PI + 0.35;
+
+const rCollar = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.076, 0.070, 0.07, 24),
+  new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.72, roughness: 0.22 })
+);
+rCollar.position.set(0, -0.82, 0.64);
+rCollar.rotation.x = 0.35;
+
+rollerGroup.add(rollerCyl, capL, capR, wireArm, rHandle, rCollar);
+rollerGroup.visible = false;
+
+// ============================================================
+// 6. LUXURY HERO STAGE + FLOATING 3D COLOR SWATCH CARDS (Beats 3 & 6)
+// ============================================================
+const heroStage = new THREE.Group();
+scene.add(heroStage);
+
+const pedestal = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.42, 1.62, 0.24, 64),
+  new THREE.MeshStandardMaterial({ color: 0x0c1922, metalness: 0.8, roughness: 0.22 })
+);
+pedestal.position.set(0, -1.68, 0.7);
+
+const pedRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1.45, 0.032, 16, 72),
+  new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 2.2 })
+);
+pedRing.rotation.x = Math.PI / 2;
+pedRing.position.set(0, -1.55, 0.7);
+
+// 5 Floating Architectural Exterior Paint Swatch Cards fanning behind bucket in Beat 3!
+const swatchColors = [0xf5ecd8, 0xd8c3a5, 0x94a3b8, 0xc2956e, 0x10b981];
+const swatchGroup = new THREE.Group();
+const swatches = [];
+for (let i = 0; i < swatchColors.length; i++) {
+  const card = new THREE.Mesh(
+    new THREE.BoxGeometry(0.72, 1.12, 0.03),
+    new THREE.MeshStandardMaterial({ color: swatchColors[i], roughness: 0.32, metalness: 0.08 })
+  );
+  const angle = lerp(-0.68, 0.68, i / (swatchColors.length - 1));
+  card.position.set(Math.sin(angle) * 2.15, 0.45 + Math.cos(angle) * 0.25, -0.85 - Math.abs(angle) * 0.5);
+  card.rotation.z = -angle * 0.45;
+  card.rotation.y = -angle * 0.35;
+  swatchGroup.add(card);
+  swatches.push({ mesh: card, baseAngle: angle });
+}
+
+const orbitRing1 = new THREE.Mesh(
+  new THREE.TorusGeometry(2.45, 0.016, 12, 84),
+  new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.36 })
+);
+orbitRing1.position.set(0, 0.15, -0.2);
+
+const orbitRing2 = new THREE.Mesh(
+  new THREE.TorusGeometry(2.85, 0.014, 12, 84),
+  new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.32 })
+);
+orbitRing2.position.set(0, 0.15, -0.2);
+
+const moteCount = 48;
+const moteGeo = new THREE.SphereGeometry(0.034, 8, 8);
+const moteMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.55 });
+const moteInst = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
+const moteRng = mulberry32(4141);
+const moteSeeds = [];
+for (let i = 0; i < moteCount; i++) {
+  moteSeeds.push({
+    x: (moteRng() - 0.5) * 6.5,
+    y: (moteRng() - 0.5) * 7.5,
+    z: -1.5 + (moteRng() - 0.5) * 3.5,
+    sp: 0.25 + moteRng() * 0.45,
+    ph: moteRng() * Math.PI * 2,
+  });
+}
+
+heroStage.add(pedestal, pedRing, swatchGroup, orbitRing1, orbitRing2, moteInst);
+heroStage.visible = false;
+
+const dummy = new THREE.Object3D();
+
+// ============================================================
+// 7. DOM HUD & KINETIC CAPTIONS
+// ============================================================
+const elPhaseText = document.getElementById("phase-text");
+const elPhaseDot = document.getElementById("phase-dot");
+const elHookBanner = document.getElementById("hook-banner");
+const elHeroWrap = document.getElementById("hero-product-wrap");
+const elCaptionZone = document.getElementById("caption-zone");
+const elCaptionPill = document.getElementById("caption-pill");
+const elCtaOverlay = document.getElementById("cta-overlay");
+const elProgress = document.getElementById("progress-fill");
+
+const callouts = {
+  uv: document.getElementById("co-uv"),
+  mold: document.getElementById("co-mold"),
+  roller: document.getElementById("co-roller"),
+  shield: document.getElementById("co-shield"),
+};
+
+function setCallout(el, alpha, slideY = 12) {
+  el.style.opacity = alpha.toFixed(3);
+  el.style.transform = `translateY(${((1 - alpha) * slideY).toFixed(1)}px)`;
+}
+
+function updateCaptions(t, beatId) {
+  if (beatId === "cta") {
+    const ctaU = clamp((t - BEATS.cta.start) / 0.45, 0, 1);
+    elCaptionZone.style.opacity = (1 - ctaU).toFixed(3);
+  } else {
+    elCaptionZone.style.opacity = "1";
+  }
+
+  let activeChunk = null;
+  for (const ch of TIMELINE.caption_chunks) {
+    if (t >= ch.start - 0.04 && t <= ch.end + 0.08) {
+      activeChunk = ch;
+      break;
+    }
+  }
+  if (!activeChunk) {
+    elCaptionPill.style.opacity = "0";
+    return;
+  }
+  elCaptionPill.style.opacity = "1";
+  const isWarn = beatId === "hook" || beatId === "uv_damage";
+  elCaptionPill.innerHTML = activeChunk.words.map((w) => {
+    const active = t >= w.start - 0.03 && t <= w.end + 0.06;
+    const cls = active ? (isWarn ? "cap-word active warn" : "cap-word active") : "cap-word";
+    return `<span class="${cls}">${w.word}</span>`;
+  }).join("");
+}
+
+// ============================================================
+// 8. DETERMINISTIC FRAME RENDERER: window.renderAtTime(t)
+// ============================================================
+window.renderAtTime = function(t) {
+  const dur = TIMELINE.duration;
+  elProgress.style.width = `${(clamp(t / dur, 0, 1) * 100).toFixed(2)}%`;
+
+  let beat = TIMELINE.beats[0];
+  for (const b of TIMELINE.beats) {
+    if (t >= b.start) beat = b;
+  }
+  const u = clamp((t - beat.start) / Math.max(0.001, beat.end - beat.start), 0, 1);
+  elPhaseText.textContent = beat.badge;
+
+  const isWarn = beat.id === "hook" || beat.id === "uv_damage";
+  elPhaseDot.style.background = isWarn ? "#f59e0b" : "#34d399";
+  elPhaseDot.style.boxShadow = isWarn ? "0 0 10px #f59e0b" : "0 0 10px #34d399";
+
+  facadeGroup.visible = true;
+  uvGroup.visible = false;
+  heroStage.visible = false;
+  pedestal.visible = pedRing.visible = swatchGroup.visible = true;
+  rollerGroup.visible = false;
+  uvShieldPlane.material.opacity = 0;
+  elHeroWrap.style.opacity = "0";
+  elCtaOverlay.style.opacity = "0";
+  setCallout(callouts.uv, 0);
+  setCallout(callouts.mold, 0);
+  setCallout(callouts.roller, 0);
+  setCallout(callouts.shield, 0);
+
+  const hookFade = beat.id === "hook" ? (1 - smoothstep(0.78, 1.0, u)) : 0;
+  elHookBanner.style.opacity = hookFade.toFixed(3);
+  elHookBanner.style.transform = `translateY(${((1 - hookFade) * -10).toFixed(1)}px)`;
+
+  let s0 = 0, s1 = 0, s2 = 0;
+  let flakeScale = 0;
+  let uvMode = 0; // 0=off, 1=damage, 2=deflect shield
+  let rainBeads = 0;
+
+  let camPos = new THREE.Vector3(-0.7, 0.55, 7.6);
+  let camLook = new THREE.Vector3(0, 0.0, 0);
+
+  // BEAT 1: HOOK — Sun-beaten weathered 3D facade under blazing UV rays
+  if (beat.id === "hook") {
+    bgColor.setHex(0x111827);
+    scene.fog.color.copy(bgColor);
+    sunKey.color.setHex(0xffe1a8);
+    sunKey.intensity = 2.8;
+    accentLight.color.setHex(0xf59e0b);
+    accentLight.intensity = 18;
+
+    camPos.set(lerp(-0.95, -0.35, easeOutCubic(u)), lerp(0.55, 0.25, u), lerp(7.8, 6.4, u));
+    camLook.set(-0.1, 0.05, 0.2);
+
+    flakeScale = 1.0;
+    uvMode = 1;
+  }
+
+  // BEAT 2: UV DAMAGE — Macro close-up of UV rays scorching & peeling ordinary paint
+  else if (beat.id === "uv_damage") {
+    bgColor.setHex(0x13141c);
+    scene.fog.color.copy(bgColor);
+    sunKey.color.setHex(0xffc978);
+    sunKey.intensity = 2.9;
+    accentLight.color.setHex(0xf97316);
+    accentLight.intensity = 24;
+
+    camPos.set(lerp(-0.35, -0.95, u), lerp(0.25, -0.1, u), lerp(6.4, 5.15, easeOutCubic(u)));
+    camLook.set(-0.45, 0.05, 0.25);
+
+    flakeScale = 1.0 + 0.35 * smoothstep(0.0, 0.8, u);
+    uvMode = 1;
+
+    setCallout(callouts.uv, smoothstep(0.06, 0.20, u) * (1 - smoothstep(0.84, 0.98, u)));
+    setCallout(callouts.mold, smoothstep(0.32, 0.48, u) * (1 - smoothstep(0.86, 1.0, u)));
+  }
+
+  // BEAT 3: HERO PRODUCT ENTRY — FACHAD-BET EXTERIORES + 3D Paint Swatch Fan
+  else if (beat.id === "hero") {
+    bgColor.setHex(0x061512);
+    scene.fog.color.copy(bgColor);
+    sunKey.color.setHex(0xfff4d6);
+    sunKey.intensity = 2.7;
+    accentLight.color.setHex(0xfbbf24);
+    accentLight.intensity = 34;
+
+    facadeGroup.visible = false;
+    heroStage.visible = true;
+
+    const angle = lerp(-0.32, 0.24, easeOutCubic(u));
+    const dist = lerp(7.6, 6.7, easeOutCubic(u));
+    camPos.set(Math.sin(angle) * dist, lerp(0.5, 0.22, u), Math.cos(angle) * dist);
+    camLook.set(0, -0.18, 0.3);
+
+    const fanPop = easeOutCubic(smoothstep(0.05, 0.48, u));
+    for (let i = 0; i < swatches.length; i++) {
+      const sw = swatches[i];
+      const a = sw.baseAngle * fanPop;
+      sw.mesh.position.x = Math.sin(a) * 2.15;
+      sw.mesh.position.y = 0.45 + Math.cos(a) * 0.25 + Math.sin(t * 2.2 + i) * 0.06;
+      sw.mesh.rotation.z = -a * 0.45;
+      sw.mesh.rotation.y = -a * 0.35 + Math.sin(t * 1.4 + i) * 0.08;
+      sw.mesh.scale.setScalar(0.3 + 0.7 * fanPop);
+    }
+    orbitRing1.rotation.set(0.55 + t * 0.5, t * 0.8, 0.2);
+    orbitRing2.rotation.set(-0.45 - t * 0.4, -t * 0.65, 0.5);
+
+    const pop = easeOutCubic(smoothstep(0.0, 0.32, u));
+    const hoverY = Math.sin(t * 2.8) * 5.0;
+    elHeroWrap.style.opacity = pop.toFixed(3);
+    elHeroWrap.style.transform = `translate(-50%, calc(-50% + ${((1 - pop) * 32 + hoverY).toFixed(1)}px)) scale(${lerp(0.84, 1.0, pop).toFixed(3)})`;
+  }
+
+  // BEAT 4: 3D SPINNING PAINT ROLLER TRANSFORMATION (3 Satisfying Passes!)
+  else if (beat.id === "roller") {
+    bgColor.setHex(0x0b1620);
+    scene.fog.color.copy(bgColor);
+    sunKey.color.setHex(0xfff7e6);
+    sunKey.intensity = 2.85;
+    accentLight.color.setHex(0x34d399);
+    accentLight.intensity = 10;
+
+    // 3 passes across left, center, right columns
+    s0 = smoothstep(0.04, 0.34, u);
+    s1 = smoothstep(0.36, 0.65, u);
+    s2 = smoothstep(0.67, 0.94, u);
+
+    // Camera smoothly tracks the roller from left -> center -> right
+    const rxTrack = u < 0.35 ? -1.42 : (u < 0.66 ? 0.0 : 1.38);
+    camPos.set(lerp(-1.25, 0.85, easeOutCubic(u)), lerp(0.15, 0.45, u), lerp(6.0, 6.5, u));
+    camLook.set(lerp(-0.6, 0.25, u), 0.0, 0.25);
+
+    rollerGroup.visible = u < 0.97;
+    let rx = -1.48, ry = -1.55;
+    if (u < 0.35) {
+      const pu = smoothstep(0.04, 0.34, u);
+      rx = -1.50;
+      ry = lerp(-1.68, 1.68, pu);
+      rollerCyl.rotation.x = -pu * Math.PI * 6.5;
+    } else if (u < 0.66) {
+      const pu = smoothstep(0.36, 0.65, u);
+      rx = 0.0;
+      ry = lerp(1.68, -1.68, pu);
+      rollerCyl.rotation.x = pu * Math.PI * 6.5;
+    } else {
+      const pu = smoothstep(0.67, 0.94, u);
+      rx = 1.48;
+      ry = lerp(-1.68, 1.68, pu);
+      rollerCyl.rotation.x = -pu * Math.PI * 6.5;
+    }
+    const liftZ = smoothstep(0.92, 0.97, u) * 1.4;
+    rollerGroup.position.set(rx, ry, WALL_D / 2 + 0.24 + liftZ);
+
+    // Flakes vanish cleanly behind paint coverage
+    flakeScale = Math.max(0, 1.0 - s1 * 1.4);
+    setCallout(callouts.roller, smoothstep(0.08, 0.24, u) * (1 - smoothstep(0.86, 1.0, u)));
+  }
+
+  // BEAT 5: UV + RAIN HYDRO-REPELLENT SHIELD PROOF
+  else if (beat.id === "uv_shield") {
+    bgColor.setHex(0x091722);
+    scene.fog.color.copy(bgColor);
+    sunKey.color.setHex(0xfff6e0);
+    sunKey.intensity = 2.9;
+    accentLight.color.setHex(0x10b981);
+    accentLight.intensity = 16;
+
+    s0 = s1 = s2 = 1.0;
+    uvMode = 2;
+    rainBeads = 1.0;
+    uvShieldPlane.material.opacity = 0.14 + 0.08 * Math.sin(t * 6.0);
+
+    camPos.set(lerp(0.95, -0.75, u), lerp(0.55, 0.95, easeOutCubic(u)), lerp(6.7, 7.2, u));
+    camLook.set(0, 0.1, 0.25);
+
+    setCallout(callouts.shield, smoothstep(0.08, 0.24, u) * (1 - smoothstep(0.86, 1.0, u)));
+  }
+
+  // BEAT 6: OFFICIAL BRAND CTA LOCKUP
+  else if (beat.id === "cta") {
+    bgColor.setHex(0x051411);
+    scene.fog.color.copy(bgColor);
+    sunKey.color.setHex(0xfff3cc);
+    sunKey.intensity = 2.2;
+    accentLight.color.setHex(0xfbbf24);
+    accentLight.intensity = 32;
+
+    facadeGroup.visible = false;
+    heroStage.visible = true;
+    pedestal.visible = pedRing.visible = swatchGroup.visible = false;
+
+    camPos.set(Math.sin(t * 0.4) * 0.42, 0.25, lerp(7.8, 7.2, u));
+    camLook.set(0, 0, 0);
+
+    orbitRing1.rotation.set(0.7 + t * 0.35, t * 0.5, 0.1);
+    orbitRing2.rotation.set(-0.5 - t * 0.25, -t * 0.4, 0.4);
+
+    const ctaPop = easeOutCubic(smoothstep(0.0, 0.16, u));
+    elCtaOverlay.style.opacity = ctaPop.toFixed(3);
+    elCtaOverlay.style.transform = `translateY(${((1 - ctaPop) * 18).toFixed(1)}px)`;
+  }
+
+  // Refresh dynamic paint coverage canvas
+  if (facadeGroup.visible) {
+    updatePaintedWallCanvas(s0, s1, s2);
+  }
+
+  // Update Peeling Flakes
+  for (let i = 0; i < FLAKE_COUNT; i++) {
+    const fs = flakeSeeds[i];
+    if (flakeScale <= 0.02 || !facadeGroup.visible) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      flakeInst.setMatrixAt(i, dummy.matrix);
+      continue;
+    }
+    const peel = fs.curl * (0.85 + 0.2 * Math.sin(t * 3.0 + i));
+    dummy.position.set(fs.x, fs.y, WALL_D / 2 + 0.025 + peel * 0.04);
+    dummy.rotation.set(peel, 0.25 * peel, fs.rotZ);
+    dummy.scale.setScalar(fs.scale * flakeScale);
+    dummy.updateMatrix();
+    flakeInst.setMatrixAt(i, dummy.matrix);
+  }
+  flakeInst.instanceMatrix.needsUpdate = true;
+
+  // Update UV Sunbeams (Damage vs Shield Deflection!)
+  uvGroup.visible = uvMode > 0 && facadeGroup.visible;
+  if (uvGroup.visible) {
+    for (let i = 0; i < UV_COUNT; i++) {
+      const item = uvIncoming[i];
+      const pulse = 0.55 + 0.45 * Math.sin(t * 7.5 + item.phase * Math.PI * 2);
+      item.mesh.material.opacity = 0.45 + 0.45 * pulse;
+      item.mesh.material.color.setHex(uvMode === 1 ? 0xf97316 : 0xfde047);
+
+      const ref = uvReflected[i];
+      ref.visible = uvMode === 2;
+      if (ref.visible) {
+        ref.material.opacity = 0.50 + 0.45 * pulse;
+      }
+
+      const ring = uvImpactRings[i];
+      const rp = (t * 1.6 + item.phase) % 1.0;
+      ring.scale.setScalar(0.5 + rp * 2.2);
+      ring.material.color.setHex(uvMode === 1 ? 0xef4444 : 0x34d399);
+      ring.material.opacity = (1 - rp) * 0.85;
+    }
+  }
+
+  // Update Hydro-repellent Rain Beads sliding & deflecting off painted facade (Beat 5)
+  for (let i = 0; i < DROP_COUNT; i++) {
+    const ds = dropSeeds[i];
+    if (rainBeads <= 0.01 || !facadeGroup.visible) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      dropInst.setMatrixAt(i, dummy.matrix);
+      continue;
+    }
+    const p = (t * ds.speed + ds.phase) % 1.0;
+    const dx = ds.x + ds.bounceX * p * 0.8;
+    const dy = ds.y - p * p * 1.45;
+    const dz = WALL_D / 2 + 0.10 + Math.sin(p * Math.PI) * 0.55;
+    const sc = (1 - p * 0.45) * rainBeads;
+    dummy.position.set(dx, dy, dz);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(sc, sc * 1.15, sc);
+    dummy.updateMatrix();
+    dropInst.setMatrixAt(i, dummy.matrix);
+  }
+  dropInst.instanceMatrix.needsUpdate = true;
+
+  // Floating luxury motes during Hero & CTA
+  for (let i = 0; i < moteCount; i++) {
+    if (!heroStage.visible) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      moteInst.setMatrixAt(i, dummy.matrix);
+      continue;
+    }
+    const ms = moteSeeds[i];
+    const my = ((ms.y + t * ms.sp + 4.0) % 8.0) - 4.0;
+    const mx = ms.x + Math.sin(t * 0.8 + ms.ph) * 0.25;
+    const sc = 0.65 + 0.35 * Math.sin(t * 2.5 + ms.ph);
+    dummy.position.set(mx, my, ms.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(sc);
+    dummy.updateMatrix();
+    moteInst.setMatrixAt(i, dummy.matrix);
+  }
+  moteInst.instanceMatrix.needsUpdate = true;
+
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+  updateCaptions(t, beat.id);
+
+  renderer.render(scene, camera);
+};
+
+window.renderAtTime(0);
+window.__SCENE_READY = true;
+</script>
+</body>
+</html>

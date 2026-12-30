@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=540, initial-scale=1.0" />
+<title>Betel Colores — Satinado Deluxe Hiperrealista (Still-to-Film WebGL2)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 540px;
+    height: 960px;
+    overflow: hidden;
+    background: #0d0b09;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 540px;
+    height: 960px;
+    overflow: hidden;
+    background: #0d0b09;
+  }
+  canvas.layer {
+    position: absolute;
+    inset: 0;
+    width: 540px;
+    height: 960px;
+    display: block;
+  }
+  #gl-a { z-index: 1; }
+  #gl-b { z-index: 2; opacity: 0; }
+  #fx-canvas { z-index: 5; pointer-events: none; }
+
+  /* Subtle cinema letterbox vignette + readability gradient */
+  .cinema-grade {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(12,10,8,0.52) 0%, rgba(12,10,8,0.0) 18%, rgba(12,10,8,0.0) 68%, rgba(12,10,8,0.72) 100%),
+      radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 56%, rgba(10,8,6,0.36) 100%);
+  }
+
+  /* Top Brand Chrome */
+  .hud-top {
+    position: absolute;
+    top: 34px;
+    left: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 26;
+  }
+  .brand-logo {
+    height: 46px;
+    width: auto;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.55));
+  }
+  .luxury-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: rgba(18, 15, 12, 0.66);
+    border: 1px solid rgba(232, 205, 150, 0.36);
+    backdrop-filter: blur(10px);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #f8f3e8;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.32);
+  }
+  .luxury-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e5c07b;
+    box-shadow: 0 0 10px #e5c07b;
+  }
+
+  /* Editorial Frame-0 Cinema Hook */
+  .hook-editorial {
+    position: absolute;
+    top: 112px;
+    left: 26px;
+    right: 26px;
+    text-align: center;
+    z-index: 18;
+    pointer-events: none;
+  }
+  .hook-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3.2px;
+    text-transform: uppercase;
+    color: #f0d7a2;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.75);
+  }
+  .hook-headline {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 35px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.3px;
+    color: #ffffff;
+    text-shadow: 0 6px 24px rgba(0,0,0,0.72);
+  }
+  .hook-headline em {
+    font-style: italic;
+    color: #f3d598;
+  }
+
+  /* Minimal Editorial Spec Tag (floating refined architectural label) */
+  .editorial-tag {
+    position: absolute;
+    left: 26px;
+    top: 122px;
+    padding: 9px 15px;
+    border-left: 3px solid #e5c07b;
+    background: rgba(16, 13, 10, 0.68);
+    backdrop-filter: blur(8px);
+    border-radius: 0 10px 10px 0;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+    z-index: 17;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .et-k {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #e5c07b;
+    margin-bottom: 2px;
+  }
+  .et-v {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+  }
+
+  /* Clean Flat Luxury Captions */
+  .caption-zone {
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 108px;
+    display: flex;
+    justify-content: center;
+    z-index: 25;
+    pointer-events: none;
+  }
+  .caption-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    column-gap: 11px;
+    row-gap: 4px;
+    max-width: 476px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    background: rgba(15, 13, 11, 0.78);
+    border: 1px solid rgba(235, 210, 165, 0.22);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+  }
+  .cap-word {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: 0.4px;
+    color: rgba(248, 245, 240, 0.88);
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 1px 2px;
+  }
+  .cap-word.active {
+    color: #f5d68e;
+    transform: scale(1.07);
+    margin: 0 4px;
+    text-shadow: 0 0 14px rgba(245, 214, 142, 0.65);
+  }
+
+  /* Beat 6 Official Luxury Architectural CTA Lockup */
+  .cta-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 21;
+    background: linear-gradient(180deg, rgba(12,10,8,0.68) 0%, rgba(12,10,8,0.82) 55%, rgba(10,8,6,0.92) 100%);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cta-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 96px 28px 34px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cta-badge {
+    padding: 6px 15px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #926c2d, #d4a652);
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #140f08;
+    box-shadow: 0 6px 20px rgba(212, 166, 82, 0.38);
+    margin-bottom: 10px;
+  }
+  .cta-headline {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.06;
+    margin-bottom: 14px;
+    color: #ffffff;
+    text-shadow: 0 4px 16px rgba(0,0,0,0.7);
+  }
+  .cta-headline span { color: #f3d598; font-style: italic; }
+  .cta-product {
+    width: 204px;
+    height: auto;
+    margin: 2px 0 16px;
+    filter: drop-shadow(0 20px 28px rgba(0,0,0,0.82)) drop-shadow(0 0 22px rgba(243, 213, 152, 0.28));
+  }
+  .cta-cards {
+    width: 100%;
+    max-width: 446px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cta-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 13px;
+    background: rgba(20, 17, 13, 0.86);
+    border: 1px solid rgba(235, 206, 150, 0.34);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.42);
+  }
+  .cta-card.gold {
+    background: linear-gradient(90deg, rgba(16, 125, 86, 0.28), rgba(212, 166, 82, 0.24));
+    border-color: rgba(243, 213, 152, 0.62);
+  }
+  .cta-card-k {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #c8bfa9;
+  }
+  .cta-card-v {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  .cta-footer {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(243, 213, 152, 0.22);
+    font-size: 11px;
+    font-weight: 700;
+    color: #e6dfd1;
+  }
+
+  .progress-track {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    height: 2.5px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.16);
+    overflow: hidden;
+    z-index: 30;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #e5c07b, #34d399);
+  }
+
+  .hidden-assets { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Dual WebGL2 Depth-Parallax Canvases for Seamless Cinema Cross-Dissolves -->
+  <canvas id="gl-a" class="layer" width="810" height="1440"></canvas>
+  <canvas id="gl-b" class="layer" width="810" height="1440"></canvas>
+  <!-- Live Atmospheric Sunbeams, Dust Motes, Lens Glints & 35mm Film Grain -->
+  <canvas id="fx-canvas" class="layer" width="540" height="960"></canvas>
+
+  <div class="cinema-grade"></div>
+
+  <div class="hud-top">
+    <img class="brand-logo" src="/assets/brand/logo-betel-white-border.png" alt="Betel Colores" />
+    <div class="luxury-pill">
+      <span class="luxury-dot" id="phase-dot"></span>
+      <span id="phase-text">ANTES • PARED OPACA</span>
+    </div>
+  </div>
+
+  <!-- Frame-0 Cinema Editorial Hook -->
+  <div class="hook-editorial" id="hook-editorial">
+    <div class="hook-eyebrow">INTERIORES DE ALTA GAMA</div>
+    <div class="hook-headline">¿Tus paredes perdieron<br/><em>su luz y elegancia?</em></div>
+  </div>
+
+  <!-- Minimal Architectural Editorial Spec Tag -->
+  <div class="editorial-tag" id="editorial-tag">
+    <div class="et-k" id="et-k">ACABADO SEDOSO</div>
+    <div class="et-v" id="et-v">PINTURA TIPO A • GAMA ALTA</div>
+  </div>
+
+  <!-- Kinetic Luxury Captions -->
+  <div class="caption-zone" id="caption-zone">
+    <div class="caption-pill" id="caption-pill"></div>
+  </div>
+
+  <!-- Beat 6 Official Luxury CTA -->
+  <div class="cta-scrim" id="cta-scrim"></div>
+  <div class="cta-overlay" id="cta-overlay">
+    <div class="cta-badge">BETEL COLORES • GAMA ALTA INTERIORES</div>
+    <div class="cta-headline">Satinado <span>Deluxe</span></div>
+    <img class="cta-product" src="/assets/cutouts/508_cutout.png" alt="Satinado Deluxe" />
+    <div class="cta-cards">
+      <div class="cta-card gold">
+        <div>
+          <div class="cta-card-k">ENVÍO INMEDIATO</div>
+          <div class="cta-card-v">DELIVERY GRATIS EN MARACAY</div>
+        </div>
+        <div style="font-size:20px;">🚚</div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <div class="cta-card-k">PEDIDOS WHATSAPP</div>
+          <div class="cta-card-v">+58 414-297-2056</div>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#34d399;">24/7</div>
+      </div>
+      <div class="cta-card">
+        <div>
+          <div class="cta-card-k">CATÁLOGO ONLINE</div>
+          <div class="cta-card-v">www.betelcolores.com</div>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#f3d598;">@betelcolores</div>
+      </div>
+    </div>
+    <div class="cta-footer">
+      <span>Síguenos @betelcolores</span>
+      <span>RiF: J502377867</span>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <!-- Preloaded Hyperreal Plates, Depth Maps, Water/Sway Masks & Grounded Product Sprites -->
+  <div class="hidden-assets">
+    <img id="p1-col" src="/output/reel_hyper_satinado/plates/p1_before.jpg" />
+    <img id="p1-dep" src="/output/reel_hyper_satinado/plates/p1_before_depth.png" />
+
+    <img id="p2-col" src="/output/reel_hyper_satinado/plates/p2_roller.jpg" />
+    <img id="p2-dep" src="/output/reel_hyper_satinado/plates/p2_roller_depth.png" />
+    <img id="p2-wat" src="/output/reel_hyper_satinado/plates/p2_roller_water.png" />
+
+    <img id="p3-col" src="/output/reel_hyper_satinado/plates/p3_pedestal.jpg" />
+    <img id="p3-dep" src="/output/reel_hyper_satinado/plates/p3_pedestal_depth.png" />
+    <img id="p3-swy" src="/output/reel_hyper_satinado/plates/p3_pedestal_sway.png" />
+
+    <img id="p4-col" src="/output/reel_hyper_satinado/plates/p4_washable.jpg" />
+    <img id="p4-dep" src="/output/reel_hyper_satinado/plates/p4_washable_depth.png" />
+    <img id="p4-wat" src="/output/reel_hyper_satinado/plates/p4_washable_water.png" />
+    <img id="p4-swy" src="/output/reel_hyper_satinado/plates/p4_washable_sway.png" />
+
+    <img id="p5-col" src="/output/reel_hyper_satinado/plates/p5_after.jpg" />
+    <img id="p5-dep" src="/output/reel_hyper_satinado/plates/p5_after_depth.png" />
+
+    <img id="sp-bucket" src="/assets/cutouts/508_cutout.png" />
+    <img id="sp-shadow" src="/output/reel_hyper_satinado/plates/contact_shadow.png" />
+  </div>
+</div>
+
+<script type="module">
+// Wait for all images to decode before initializing WebGL2 textures!
+const imgs = Array.from(document.querySelectorAll("img"));
+await Promise.all(imgs.map((img) => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+
+const tlRes = await fetch("/output/reel_hyper_satinado/timeline.json");
+const TIMELINE = await tlRes.json();
+const BEATS = {};
+for (const b of TIMELINE.beats) BEATS[b.id] = b;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const easeInOut = (u) => u * u * (3 - 2 * u);
+
+// ============================================================
+// 1. STILL-TO-FILM WEBGL2 DEPTH-PARALLAX ENGINE (from depthshot.js)
+//    + Cinema Color Grading (cool/warm lift, subtle S-curve)
+// ============================================================
+const DS_VERT = `#version 300 es
+in vec2 aPos; out vec2 vUv;
+void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const DS_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uPlate, uDepth, uWater, uSway;
+uniform vec2 uV, uPar, uFlow, uSwayV;
+uniform float uZ, uRoll, uPz, uDref, uAsp, uT, uFlowAmt, uHasWater, uHasSway;
+uniform float uSat, uWarmth, uContrast;
+
+vec2 toI(vec2 v){ return vec2(v.x * uAsp, v.y); }
+vec2 fromI(vec2 v){ return vec2(v.x / uAsp, v.y); }
+vec2 rot(vec2 v, float a){ float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+vec2 bwd(vec2 p, float d){
+  return uV + fromI((rot(toI(p - 0.5), -uRoll) - uPar * (d - uDref)) / (uZ * (1.0 + uPz * (d - uDref))));
+}
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+void main(){
+  vec2 p = vec2(vUv.x, 1.0 - vUv.y);
+  vec2 s = bwd(p, uDref);
+  for (int i = 0; i < 14; i++) {
+    float d = texture(uDepth, s).r;
+    s = bwd(p, d);
+  }
+  if (uHasSway > 0.5) {
+    float m = texture(uSway, s).r;
+    s -= uSwayV * m;
+  }
+  vec3 c;
+  if (uHasWater > 0.5) {
+    float w = texture(uWater, s).r;
+    vec2 q = s * vec2(32.0, 68.0) - uFlow * uT * 5.0;
+    vec2 off = (vec2(vn(q), vn(q + 17.3)) - 0.5) * uFlowAmt * w;
+    c = texture(uPlate, s + off).rgb;
+    float sp = pow(vn(s * vec2(44.0, 88.0) - uFlow * uT * 7.5), 6.0) * w;
+    c += sp * 0.08 * vec3(1.0, 0.96, 0.88);
+  } else {
+    c = texture(uPlate, s).rgb;
+  }
+  // Subtle filmic S-curve & warm/cool mood grade
+  float lum = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(lum), c, uSat);
+  c = (c - 0.5) * uContrast + 0.5;
+  c.r += uWarmth * 0.045;
+  c.b -= uWarmth * 0.035;
+  o = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`;
+
+const SP_VERT = `#version 300 es
+in vec2 aPos; uniform vec2 uC, uS; uniform float uR; out vec2 vUv;
+void main(){
+  vUv = aPos * 0.5 + 0.5;
+  vec2 v = aPos * uS;
+  float c = cos(uR), s = sin(uR);
+  v = vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+  gl_Position = vec4(uC + v, 0.0, 1.0);
+}`;
+
+// Photorealistic directional studio lighting shader for grounded 3D product sprite
+// (matches left-side warm window key light & gentle right-side ambient shadow of Plate 3!)
+const SP_FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTex;
+uniform float uA, uLightMatch;
+void main(){
+  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);
+  vec4 t = texture(uTex, uv);
+  vec3 col = t.rgb;
+  if (uLightMatch > 0.5) {
+    // Match warm golden window light coming from upper-left of Plate 3!
+    float gradX = mix(1.06, 0.86, smoothstep(0.10, 0.92, uv.x));
+    float gradY = mix(1.03, 0.92, smoothstep(0.65, 1.0, uv.y));
+    vec3 warmTint = vec3(1.02, 0.99, 0.94);
+    col = clamp(col * gradX * gradY * warmTint, 0.0, 1.0);
+  }
+  o = vec4(col * t.a * uA, t.a * uA);
+}`;
+
+function createDepthRenderer(canvasId) {
+  const cv = document.getElementById(canvasId);
+  const gl = cv.getContext("webgl2", { preserveDrawingBuffer: true, premultipliedAlpha: false, antialias: true });
+  const mk = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = (v, f) => {
+    const p = gl.createProgram();
+    gl.attachShader(p, mk(gl.VERTEX_SHADER, v));
+    gl.attachShader(p, mk(gl.FRAGMENT_SHADER, f));
+    gl.linkProgram(p);
+    return p;
+  };
+  const P = prog(DS_VERT, DS_FRAG);
+  const S = prog(SP_VERT, SP_FRAG);
+  const CP = prog(DS_VERT, `#version 300 es
+precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uT; uniform float uA;
+void main(){ o = vec4(texture(uT, vUv).rgb, uA); }`);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+  const texCache = new Map();
+  const getTex = (id, mip = true) => {
+    if (!id) return null;
+    if (texCache.has(id)) return texCache.get(id);
+    const img = document.getElementById(id);
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const rec = { tex: t, asp: img.naturalWidth / img.naturalHeight };
+    texCache.set(id, rec);
+    return rec;
+  };
+
+  const fbo = gl.createFramebuffer();
+  const ftex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, ftex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ftex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  const U = (n) => gl.getUniformLocation(P, n);
+  const US = (n) => gl.getUniformLocation(S, n);
+  const asp = cv.width / cv.height;
+
+  function drawSingle(shot, t) {
+    const u = clamp((t - shot.t0) / Math.max(0.001, shot.dur), 0, 1);
+    const c = shot.cam(u, t);
+    const dref = shot.dref ?? 0.5;
+    const tPlate = getTex(shot.plate, true).tex;
+    const tDepth = getTex(shot.depth, false).tex;
+    const tWater = shot.water ? getTex(shot.water, false).tex : tDepth;
+    const tSway = shot.sway ? getTex(shot.sway, false).tex : tDepth;
+
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.useProgram(P);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const loc = gl.getAttribLocation(P, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    [[tPlate, "uPlate"], [tDepth, "uDepth"], [tWater, "uWater"], [tSway, "uSway"]].forEach(([tex, name], i) => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(U(name), i);
+    });
+
+    gl.uniform2f(U("uV"), c.vx, c.vy);
+    gl.uniform1f(U("uZ"), Math.exp(c.lz));
+    gl.uniform1f(U("uRoll"), (c.roll || 0) * Math.PI / 180);
+    gl.uniform2f(U("uPar"), c.px || 0, c.py || 0);
+    gl.uniform1f(U("uPz"), c.pz || 0);
+    gl.uniform1f(U("uDref"), dref);
+    gl.uniform1f(U("uAsp"), asp);
+    gl.uniform1f(U("uT"), t);
+    gl.uniform1f(U("uHasWater"), shot.water ? 1 : 0);
+    gl.uniform1f(U("uHasSway"), shot.sway ? 1 : 0);
+    const fl = shot.flow || [0, 1];
+    gl.uniform2f(U("uFlow"), fl[0], fl[1]);
+    gl.uniform1f(U("uFlowAmt"), shot.flowAmt ?? 0.0025);
+    const sw = shot.swayFn ? shot.swayFn(t) : [0, 0];
+    gl.uniform2f(U("uSwayV"), sw[0], sw[1]);
+    gl.uniform1f(U("uSat"), shot.sat ?? 1.0);
+    gl.uniform1f(U("uWarmth"), shot.warmth ?? 0.0);
+    gl.uniform1f(U("uContrast"), shot.contrast ?? 1.03);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // Depth-projected 3D sprites (contact shadow + real SATINADO DELUXE bucket!)
+    if (shot.sprites && shot.sprites.length) {
+      gl.useProgram(S);
+      const sl = gl.getAttribLocation(S, "aPos");
+      gl.enableVertexAttribArray(sl);
+      gl.vertexAttribPointer(sl, 2, gl.FLOAT, false, 0, 0);
+
+      for (const sp of shot.sprites) {
+        const a = sp.at(u, t);
+        if (!a || a.alpha <= 0) continue;
+        const rec = getTex(sp.img, true);
+        const k = Math.exp(c.lz) * (1 + (c.pz || 0) * (a.d - dref));
+        let vx = (a.x - c.vx) * asp * k + (c.px || 0) * (a.d - dref);
+        let vy = (a.y - c.vy) * k + (c.py || 0) * (a.d - dref);
+        const r = (c.roll || 0) * Math.PI / 180;
+        const cs = Math.cos(r), sn = Math.sin(r);
+        const rx = cs * vx - sn * vy, ry = sn * vx + cs * vy;
+        const cx = (rx / asp) * 2, cy = -ry * 2;
+        const hw = a.size * k;
+        const hh = (hw / rec.asp) * asp;
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, rec.tex);
+        gl.uniform1i(US("uTex"), 0);
+        gl.uniform2f(US("uC"), cx, cy);
+        gl.uniform2f(US("uS"), hw, hh);
+        gl.uniform1f(US("uR"), -((a.rot || 0) + (c.roll || 0)) * Math.PI / 180);
+        gl.uniform1f(US("uA"), a.alpha);
+        gl.uniform1f(US("uLightMatch"), sp.lightMatch ? 1.0 : 0.0);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disable(gl.BLEND);
+      }
+    }
+  }
+
+  return function renderShot(shot, t) {
+    const sub = shot.sub ?? 3;
+    const shutter = 0.016;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    for (let k = 0; k < sub; k++) {
+      const tt = t + (sub > 1 ? (k / (sub - 1) - 0.5) * shutter : 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      drawSingle(shot, tt);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(CP);
+      const l = gl.getAttribLocation(CP, "aPos");
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(l);
+      gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, ftex);
+      gl.uniform1i(gl.getUniformLocation(CP, "uT"), 0);
+      gl.uniform1f(gl.getUniformLocation(CP, "uA"), 1 / (k + 1));
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disable(gl.BLEND);
+    }
+  };
+}
+
+const renderA = createDepthRenderer("gl-a");
+const renderB = createDepthRenderer("gl-b");
+const elGlB = document.getElementById("gl-b");
+
+// ============================================================
+// 2. SHOT-DIRECTOR SEALED CINEMA SHOT DEFINITIONS (6 BEATS)
+// ============================================================
+const SHOTS = [
+  {
+    id: "before",
+    t0: BEATS.before.start,
+    dur: BEATS.before.end - BEATS.before.start,
+    plate: "p1-col",
+    depth: "p1-dep",
+    dref: 0.45,
+    sat: 0.84,
+    warmth: -0.35, // Slightly cool dull mood before transformation!
+    contrast: 1.04,
+    specK: null,
+    cam: (u) => {
+      const e = easeInOut(u);
+      return {
+        vx: lerp(0.49, 0.51, e),
+        vy: lerp(0.51, 0.48, e),
+        lz: lerp(0.05, 0.16, e),  // Steady 3D dolly push-in past walnut table!
+        pz: 0.19,
+        px: lerp(-0.018, 0.020, e),
+        py: lerp(0.006, -0.008, e),
+        roll: lerp(-0.4, 0.3, e),
+      };
+    },
+  },
+  {
+    id: "roller",
+    t0: BEATS.roller.start,
+    dur: BEATS.roller.end - BEATS.roller.start,
+    plate: "p2-col",
+    depth: "p2-dep",
+    water: "p2-wat",
+    flow: [0.0, -0.65],
+    flowAmt: 0.0014, // Delicate glistening wet satin sheen catching sunlight!
+    dref: 0.65,
+    sat: 1.08,
+    warmth: 0.35,
+    contrast: 1.05,
+    specK: "ACABADO SEDOSO",
+    specV: "ALTO CUBRIMIENTO DESDE LA PRIMERA MANO",
+    cam: (u) => {
+      const e = easeInOut(u);
+      return {
+        vx: lerp(0.49, 0.51, e),
+        vy: lerp(0.54, 0.45, e),  // Smooth upward pedestal following roller stroke!
+        lz: lerp(0.07, 0.17, e),
+        pz: 0.16,
+        px: lerp(-0.016, 0.016, e),
+        py: lerp(0.012, -0.012, e),
+        roll: lerp(0.5, -0.4, e),
+      };
+    },
+  },
+  {
+    id: "hero",
+    t0: BEATS.hero.start,
+    dur: BEATS.hero.end - BEATS.hero.start,
+    plate: "p3-col",
+    depth: "p3-dep",
+    sway: "p3-swy",
+    swayFn: (t) => [Math.sin(t * 1.35) * 0.0022, Math.cos(t * 0.95) * 0.0012],
+    dref: 0.62,
+    sat: 1.06,
+    warmth: 0.32,
+    contrast: 1.04,
+    specK: "SATINADO DELUXE • TIPO A",
+    specV: "GAMA ALTA PARA INTERIORES",
+    // Grounded real SATINADO DELUXE bucket on top of the flat travertine marble plinth!
+    sprites: [
+      {
+        img: "sp-shadow",
+        lightMatch: false,
+        at: () => ({ x: 0.502, y: 0.528, d: 0.62, size: 0.39, rot: 0, alpha: 0.76 }),
+      },
+      {
+        img: "sp-bucket",
+        lightMatch: true,
+        at: () => ({ x: 0.502, y: 0.400, d: 0.62, size: 0.37, rot: 0, alpha: 1.0 }),
+      },
+    ],
+    cam: (u) => {
+      const e = easeInOut(u);
+      return {
+        vx: lerp(0.515, 0.485, e),
+        vy: lerp(0.50, 0.47, e),
+        lz: lerp(0.05, 0.15, e),
+        pz: 0.15,
+        px: lerp(-0.020, 0.020, e), // Silky 3D parallax quarter-orbit past olive branch!
+        py: lerp(0.005, -0.005, e),
+        roll: lerp(-0.3, 0.3, e),
+      };
+    },
+  },
+  {
+    id: "washable",
+    t0: BEATS.washable.start,
+    dur: BEATS.washable.end - BEATS.washable.start,
+    plate: "p4-col",
+    depth: "p4-dep",
+    water: "p4-wat",
+    sway: "p4-swy",
+    flow: [0.15, 0.85],
+    flowAmt: 0.0014, // Delicate glistening water sheen beading on washable satin!
+    swayFn: (t) => [Math.sin(t * 1.15) * 0.0020, Math.cos(t * 0.85) * 0.0014],
+    dref: 0.60,
+    sat: 1.06,
+    warmth: 0.22,
+    contrast: 1.04,
+    specK: "FÁCIL MANTENIMIENTO",
+    specV: "PELÍCULA LAVABLE Y RESISTENTE AL ROCE",
+    cam: (u) => {
+      const e = easeInOut(u);
+      return {
+        vx: lerp(0.51, 0.49, e),
+        vy: lerp(0.51, 0.49, e),
+        lz: lerp(0.06, 0.16, e),
+        pz: 0.15,
+        px: lerp(0.016, -0.016, e),
+        py: lerp(-0.006, 0.006, e),
+        roll: lerp(0.35, -0.25, e),
+      };
+    },
+  },
+  {
+    id: "after",
+    t0: BEATS.after.start,
+    dur: BEATS.after.end - BEATS.after.start,
+    plate: "p5-col",
+    depth: "p5-dep",
+    dref: 0.45,
+    sat: 1.10,
+    warmth: 0.42, // Golden-hour Architectural Digest luxury glow!
+    contrast: 1.06,
+    specK: "ALTO RENDIMIENTO",
+    specV: "25 A 30 m² POR GALÓN • LUZ Y ELEGANCIA",
+    cam: (u) => {
+      const e = easeInOut(u);
+      return {
+        vx: lerp(0.49, 0.51, e),
+        vy: lerp(0.49, 0.51, e),
+        lz: lerp(0.17, 0.04, e),  // Sweeping luxury reveal pull-out with straight vertical windows!
+        pz: 0.12,
+        px: lerp(-0.012, 0.012, e),
+        py: lerp(-0.005, 0.005, e),
+        roll: lerp(-0.25, 0.25, e),
+      };
+    },
+  },
+  {
+    id: "cta",
+    t0: BEATS.cta.start,
+    dur: BEATS.cta.end - BEATS.cta.start,
+    plate: "p5-col",
+    depth: "p5-dep",
+    dref: 0.50,
+    sat: 1.04,
+    warmth: 0.35,
+    contrast: 1.04,
+    specK: null,
+    cam: (u) => {
+      const e = easeInOut(u);
+      return {
+        vx: lerp(0.515, 0.495, e),
+        vy: lerp(0.51, 0.50, e),
+        lz: lerp(0.05, 0.11, e),
+        pz: 0.12,
+        px: lerp(0.022, 0.002, e),
+        py: lerp(0.008, 0.0, e),
+        roll: lerp(0.35, 0.0, e),
+      };
+    },
+  },
+];
+
+// ============================================================
+// 3. LIVE VOLUMETRIC DUST MOTES, SUN FLARE & 35mm FILM GRAIN
+// ============================================================
+const fxCvs = document.getElementById("fx-canvas");
+const fxCtx = fxCvs.getContext("2d");
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(7788);
+const MOTES = Array.from({ length: 42 }, () => ({
+  x: rng() * 540,
+  y: rng() * 960,
+  r: 1.1 + rng() * 2.8,
+  vx: 5 + rng() * 14,
+  vy: -4 - rng() * 12,
+  ph: rng() * Math.PI * 2,
+  alpha: 0.18 + rng() * 0.42,
+}));
+
+function drawAtmosphere(t, shotId, transitionPulse) {
+  fxCtx.clearRect(0, 0, 540, 960);
+
+  // Volumetric golden-hour floating sun-dust motes on sunlit scenes
+  const warmScene = shotId === "roller" || shotId === "hero" || shotId === "after" || shotId === "cta";
+  if (warmScene) {
+    // Diagonal soft volumetric sunbeam wash
+    const beamX = 120 + Math.sin(t * 0.45) * 40;
+    const g = fxCtx.createLinearGradient(beamX - 140, 0, beamX + 260, 680);
+    g.addColorStop(0, "rgba(255, 232, 180, 0.11)");
+    g.addColorStop(0.5, "rgba(255, 224, 165, 0.04)");
+    g.addColorStop(1, "rgba(255, 224, 165, 0)");
+    fxCtx.fillStyle = g;
+    fxCtx.fillRect(0, 0, 540, 960);
+
+    for (const m of MOTES) {
+      const mx = (m.x + t * m.vx + 540) % 540;
+      const my = (m.y + t * m.vy + 9600) % 960;
+      const tw = 0.55 + 0.45 * Math.sin(t * 2.4 + m.ph);
+      const rad = m.r * (0.9 + 0.25 * tw);
+      const mg = fxCtx.createRadialGradient(mx, my, 0, mx, my, rad * 2.2);
+      mg.addColorStop(0, `rgba(255, 244, 214, ${(m.alpha * tw).toFixed(3)})`);
+      mg.addColorStop(1, "rgba(255, 244, 214, 0)");
+      fxCtx.fillStyle = mg;
+      fxCtx.beginPath();
+      fxCtx.arc(mx, my, rad * 2.2, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+  }
+
+  // Delicate warm anamorphic light-leak kiss during scene dissolves (never a white flash!)
+  if (transitionPulse > 0.01) {
+    const lg = fxCtx.createRadialGradient(440, 260, 10, 440, 260, 420);
+    lg.addColorStop(0, `rgba(255, 216, 145, ${(transitionPulse * 0.22).toFixed(3)})`);
+    lg.addColorStop(1, "rgba(255, 216, 145, 0)");
+    fxCtx.fillStyle = lg;
+    fxCtx.fillRect(0, 0, 540, 960);
+  }
+}
+
+// ============================================================
+// 4. DOM HUD, EDITORIAL CALLOUTS & KINETIC CAPTIONS
+// ============================================================
+const elPhaseText = document.getElementById("phase-text");
+const elHook = document.getElementById("hook-editorial");
+const elTag = document.getElementById("editorial-tag");
+const elEtK = document.getElementById("et-k");
+const elEtV = document.getElementById("et-v");
+const elCapZone = document.getElementById("caption-zone");
+const elCapPill = document.getElementById("caption-pill");
+const elCtaScrim = document.getElementById("cta-scrim");
+const elCtaOverlay = document.getElementById("cta-overlay");
+const elProgress = document.getElementById("progress-fill");
+
+function updateCaptions(t, shotId) {
+  if (shotId === "cta") {
+    const ctaU = clamp((t - BEATS.cta.start) / 0.55, 0, 1);
+    elCapZone.style.opacity = (1 - ctaU).toFixed(3);
+  } else {
+    elCapZone.style.opacity = "1";
+  }
+
+  let activeChunk = null;
+  for (const ch of TIMELINE.caption_chunks) {
+    if (t >= ch.start - 0.04 && t <= ch.end + 0.08) {
+      activeChunk = ch;
+      break;
+    }
+  }
+  if (!activeChunk) {
+    elCapPill.style.opacity = "0";
+    return;
+  }
+  elCapPill.style.opacity = "1";
+  elCapPill.innerHTML = activeChunk.words.map((w) => {
+    const active = t >= w.start - 0.03 && t <= w.end + 0.06;
+    return `<span class="${active ? "cap-word active" : "cap-word"}">${w.word}</span>`;
+  }).join("");
+}
+
+// ============================================================
+// 5. DETERMINISTIC SEEKABLE TIMELINE: window.renderAtTime(t)
+// ============================================================
+const DISSOLVE = 0.48; // Silky cinema cross-dissolve between plates
+
+window.renderAtTime = function(t) {
+  const dur = TIMELINE.duration;
+  elProgress.style.width = `${(clamp(t / dur, 0, 1) * 100).toFixed(2)}%`;
+
+  let idx = 0;
+  for (let i = 0; i < SHOTS.length; i++) {
+    if (t >= SHOTS[i].t0) idx = i;
+  }
+  const shot = SHOTS[idx];
+  const u = clamp((t - shot.t0) / Math.max(0.001, shot.dur), 0, 1);
+  elPhaseText.textContent = BEATS[shot.id].badge;
+
+  // Render active shot on Canvas A; if within cross-dissolve window from previous shot, blend smoothly!
+  renderA(shot, t);
+  let transitionPulse = 0;
+  if (idx > 0 && (t - shot.t0) < DISSOLVE && shot.id !== "cta") {
+    const prev = SHOTS[idx - 1];
+    const mixU = clamp((t - shot.t0) / DISSOLVE, 0, 1);
+    renderB(prev, t);
+    elGlB.style.opacity = (1 - easeInOut(mixU)).toFixed(3);
+    transitionPulse = Math.sin(mixU * Math.PI);
+  } else {
+    elGlB.style.opacity = "0";
+  }
+
+  drawAtmosphere(t, shot.id, transitionPulse);
+
+  // Frame-0 Editorial Hook
+  const hookOp = shot.id === "before" ? (1 - smoothstep(0.75, 1.0, u)) : 0;
+  elHook.style.opacity = hookOp.toFixed(3);
+  elHook.style.transform = `translateY(${((1 - hookOp) * -10).toFixed(1)}px)`;
+
+  // Minimal Editorial Spec Tag
+  if (shot.specK) {
+    elEtK.textContent = shot.specK;
+    elEtV.textContent = shot.specV;
+    const tagOp = smoothstep(0.08, 0.24, u) * (1 - smoothstep(0.84, 0.98, u));
+    elTag.style.opacity = tagOp.toFixed(3);
+    elTag.style.transform = `translateX(${((1 - tagOp) * -14).toFixed(1)}px)`;
+  } else {
+    elTag.style.opacity = "0";
+  }
+
+  // Beat 6 Official Luxury CTA Lockup
+  if (shot.id === "cta") {
+    const cPop = easeInOut(smoothstep(0.0, 0.18, u));
+    elCtaScrim.style.opacity = cPop.toFixed(3);
+    elCtaOverlay.style.opacity = cPop.toFixed(3);
+    elCtaOverlay.style.transform = `translateY(${((1 - cPop) * 16).toFixed(1)}px)`;
+  } else {
+    elCtaScrim.style.opacity = "0";
+    elCtaOverlay.style.opacity = "0";
+  }
+
+  updateCaptions(t, shot.id);
+};
+
+window.renderAtTime(0);
+window.__SCENE_READY = true;
+</script>
+</body>
+</html>

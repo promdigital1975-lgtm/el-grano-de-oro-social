@@ -1,0 +1,62 @@
+[
+  {
+    "id": 101,
+    "name": "Semillas de Ajonjolí Blanco 100% Natural",
+    "slug": "semillas-ajonjoli-blanco-natural",
+    "categories": ["Semillas"],
+    "short_description": "Semillas de ajonjolí blanco seleccionadas, 100% naturales, ricas en calcio, fibra y grasas saludables. Ideales para panes, ensaladas y recetas diarias.",
+    "description": "Semillas de ajonjolí blanco de calidad premium, limpias y frescas directo del campo. Disponibles al detal y al mayor.",
+    "image_urls": [
+      "https://res.cloudinary.com/anljc6uz/image/upload/v1798503764/el-grano-de-oro/brand/banner_hero_2.jpg"
+    ],
+    "local_images": []
+  },
+  {
+    "id": 102,
+    "name": "Semillas de Ajonjolí Negro Premium",
+    "slug": "semillas-ajonjoli-negro-premium",
+    "categories": ["Semillas"],
+    "short_description": "Ajonjolí negro entero con alto poder antioxidante y sabor intenso. Perfecto para cocina gourmet, sushi, bowls y panes artesanales.",
+    "description": "Ajonjolí negro 100% natural, rico en hierro, magnesio y antioxidantes naturales. Presentaciones al detal y al mayor.",
+    "image_urls": [
+      "https://res.cloudinary.com/anljc6uz/image/upload/v1798503764/el-grano-de-oro/brand/banner_hero_2.jpg"
+    ],
+    "local_images": []
+  },
+  {
+    "id": 103,
+    "name": "Pasta de Tahini Artesanal",
+    "slug": "pasta-de-tahini-artesanal",
+    "categories": ["Derivados"],
+    "short_description": "Crema 100% pura de ajonjolí tostado, sin conservantes ni aceites añadidos. La base perfecta para hummus, aderezos y salsas saludables.",
+    "description": "Tahini artesanal cremoso elaborado únicamente con semillas de ajonjolí seleccionadas de El Grano de Oro.",
+    "image_urls": [
+      "https://res.cloudinary.com/anljc6uz/image/upload/v1798503764/el-grano-de-oro/brand/banner_hero_2.jpg"
+    ],
+    "local_images": []
+  },
+  {
+    "id": 104,
+    "name": "Turrón Artesanal de Ajonjolí",
+    "slug": "turron-artesanal-de-ajonjoli",
+    "categories": ["Dulces Artesanales"],
+    "short_description": "Crujiente turrón tradicional de ajonjolí, energía natural y sabor auténtico para meriendas saludables en cualquier momento del día.",
+    "description": "Turrón de ajonjolí elaborado de forma artesanal con semillas frescas y el punto exacto de dulzor.",
+    "image_urls": [
+      "https://res.cloudinary.com/anljc6uz/image/upload/v1798503764/el-grano-de-oro/brand/banner_hero_2.jpg"
+    ],
+    "local_images": []
+  },
+  {
+    "id": 105,
+    "name": "Ajonjolí al Mayor para Panaderías y Negocios",
+    "slug": "ajonjoli-al-mayor-negocios",
+    "categories": ["Al Mayor"],
+    "short_description": "Presentaciones al mayor con calidad constante y frescura garantizada para panaderías, restaurantes, pastelerías y emprendedores.",
+    "description": "Abastecimiento directo de semillas de ajonjolí 100% natural al mayor con atención personalizada por WhatsApp.",
+    "image_urls": [
+      "https://res.cloudinary.com/anljc6uz/image/upload/v1798503764/el-grano-de-oro/brand/banner_hero_2.jpg"
+    ],
+    "local_images": []
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "brand": {
+    "name": "Nombre del Cliente",
+    "short_name": "Cliente",
+    "tagline": "Tu eslogan principal",
+    "rif": "J000000000",
+    "city": "Caracas",
+    "country": "Venezuela",
+    "location": "Dirección física del cliente",
+    "website": "https://ejemplo.com/",
+    "website_domain": "ejemplo.com",
+    "website_spoken": "ejemplo punto com",
+    "whatsapp_display": "+58 412-000-0000",
+    "whatsapp_e164": "584120000000",
+    "promo_line": "Consulta nuestras promociones en ejemplo.com",
+    "delivery_line": "Delivery disponible en toda la ciudad",
+    "delivery_short": "Delivery disponible",
+    "cta_spoken": "Escríbenos por nuestro chat de WhatsApp, o visita ejemplo punto com."
+  },
+  "social": {
+    "instagram_handle": "@cuenta_cliente",
+    "instagram_id": "PEGAR_IG_BUSINESS_ID",
+    "facebook_page_id": "PEGAR_FB_PAGE_ID",
+    "tiktok_handle": "@tiktok_cliente",
+    "tiktok_match_keyword": "cliente",
+    "base_hashtags": [
+      "#NombreCliente",
+      "#Ciudad",
+      "#Venezuela"
+    ],
+    "tiktok_base_hashtags": [
+      "#TikTokVenezuela",
+      "#NombreCliente",
+      "#Ciudad"
+    ],
+    "footer_hashtags": [
+      "#AsesoriaGratis"
+    ]
+  },
+  "catalog": {
+    "woocommerce_store_api": "https://ejemplo.com/wp-json/wc/store/v1/products",
+    "logo_url": "https://ejemplo.com/wp-content/uploads/logo.png"
+  },
+  "assets": {
+    "logo_default": "assets/brand/logo-cliente.png",
+    "logo_transparent": "assets/brand/logo-cliente-transparent.png",
+    "logo_white_border": "assets/brand/logo-cliente-white-border.png",
+    "avatar_default": "assets/avatar/avatar_cliente.jpg",
+    "avatar_role_label": "EJECUTIVA DE VENTAS",
+    "outro_mp4": "assets/brand/outro_oficial.mp4"
+  },
+  "palette": {
+    "primary": "#E63946",
+    "secondary": "#1D3557",
+    "accent": "#F4A261",
+    "dark_bg": "#0B0D14",
+    "light_bg": "#F8F6F1"
+  },
+  "voice": {
+    "primary_voice": "en-US-AvaMultilingualNeural",
+    "fallback_voice": "es-CO-SalomeNeural",
+    "rate": "-10%",
+    "pitch": "+0Hz",
+    "phonetic_replacements": [
+      ["\\bwww\\.ejemplo\\.com\\b", "ejemplo punto com"],
+      ["\\bejemplo\\.com\\b", "ejemplo punto com"]
+    ]
+  },
+  "rules": {
+    "pause_waterproofing_videos": false,
+    "checkerboard_grid": true,
+    "avatar_alternation": true,
+    "weekly_family_cooldown_days": 7
+  }
+}

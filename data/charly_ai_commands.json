@@ -1,0 +1,85 @@
+{
+  "source": "280 Comandos de IA — Charly Marketing (adaptado a Betel Colores)",
+  "brand_signature": {
+    "rif": "RiF: J502377867",
+    "website": "www.betelcolores.com",
+    "whatsapp": "+58 414-297-2056",
+    "social_rail_label": "Síguenos",
+    "socials": ["facebook", "instagram", "whatsapp", "tiktok", "youtube", "linkedin"]
+  },
+  "cgi_scene_bank": {
+    "dark": {
+      "storm_roof.jpg": {
+        "commands": ["/stormclouds", "/lightningstrike"],
+        "mood": "Tormenta dramática con rayo y techo mojado con reflejos",
+        "best_for": ["impermeabilizantes", "betelflex", "techo", "fachada", "lluvias"]
+      },
+      "cracked_concrete.jpg": {
+        "commands": ["/concretewall", "/holographic"],
+        "mood": "Concreto agrietado con fibras luminosas selladoras y foco industrial",
+        "best_for": ["grietas", "masilla", "mortero", "estuco", "epox", "pasta", "preparacion"]
+      },
+      "floating_droplets.jpg": {
+        "commands": ["/floating3d", "/liquidsplash"],
+        "mood": "Gravedad cero con gotas cristalinas 3D e iluminación hidrofóbica",
+        "best_for": ["impermeabilizantes", "inyect", "implastic", "humedad", "hidrofobico"]
+      },
+      "paint_explosion.jpg": {
+        "commands": ["/paintsplatter", "/colorexplosion"],
+        "mood": "Explosión de pintura líquida 3D congelada en estudio oscuro con podio de mármol",
+        "best_for": ["pinturas", "satinado", "acrovinilica", "esmalte", "caucho", "cancha", "trafico"]
+      },
+      "gold_marble.jpg": {
+        "commands": ["/premiumshowcase", "/goldfoil", "/christmasscene", "/sparkshower"],
+        "mood": "Podio de mármol negro con vetas doradas, luz cenital y bokeh festivo",
+        "best_for": ["navidad", "ano_nuevo", "premium", "deluxe", "satinado", "seda"]
+      },
+      "neon_facade.jpg": {
+        "commands": ["/rainystreet", "/rooftopskyline", "/goldenhourproduct"],
+        "mood": "Fachada contemporánea al anochecer tras la lluvia con reflejos LED cálidos",
+        "best_for": ["fachada", "exterior", "esmalte", "herreria", "anticorrosivo"]
+      }
+    },
+    "light": {
+      "sunlit_atelier.jpg": {
+        "commands": ["/marblesurface", "/luxuryeditorial"],
+        "mood": "Galería arquitectónica iluminada con yeso veneciano, rayos solares y podio travertino",
+        "best_for": ["pinturas", "satinado", "acrovinilica", "estuco", "pasta", "primer"]
+      },
+      "color_splash.jpg": {
+        "commands": ["/paintsplatter", "/colorexplosion", "/metaad"],
+        "mood": "Estudio luminoso blanco con cintas y salpicaduras de pintura 3D de alto impacto",
+        "best_for": ["pinturas", "esmalte", "caucho", "satinado", "seda", "cancha"]
+      },
+      "golden_facade.jpg": {
+        "commands": ["/goldenhourproduct", "/poolside"],
+        "mood": "Terraza mediterránea blanca soleada con reflejos turquesa y repisa de piedra",
+        "best_for": ["fachada", "exterior", "impermeabilizantes", "verano_seco", "terrazas"]
+      },
+      "water_crystal.jpg": {
+        "commands": ["/liquidsplash", "/underwaterscene", "/floating3d"],
+        "mood": "Corona de agua cristalina 3D y gotas en suspensión sobre podio de cristal luminoso",
+        "best_for": ["impermeabilizantes", "inyect", "implastic", "antigoteo", "humedad"]
+      },
+      "wood_nordic.jpg": {
+        "commands": ["/woodgrain", "/kitchencounter"],
+        "mood": "Interior escandinavo luminoso con listones de madera clara y piedra natural",
+        "best_for": ["madera", "pasta", "primer", "estuco", "interiores", "masilla"]
+      },
+      "festive_ivory.jpg": {
+        "commands": ["/christmasscene", "/newyearsparkle", "/marblesurface"],
+        "mood": "Estudio marfil champaña navideño con pino escarchado sutil, bokeh dorado y mármol blanco",
+        "best_for": ["navidad", "ano_nuevo", "premium", "deluxe", "satinado", "interiores"]
+      }
+    }
+  },
+  "featured_copy_commands": [
+    "/ganchoscroll",
+    "/textobeneficio",
+    "/textoobjecion",
+    "/titularcontraste",
+    "/ctanatural",
+    "/metaad",
+    "/carouselcover"
+  ]
+}
