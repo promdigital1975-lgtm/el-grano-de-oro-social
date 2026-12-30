@@ -1,8 +1,14 @@
 {
   "brand": "El Grano de Oro",
   "timezone": "America/Caracas (VET, UTC-4)",
-  "catalog_source": "https://granodeoro-menu.cloud.run/",
-  "rotation_rule": "Publicar todos los productos y beneficios de El Grano de Oro sin repetir el mismo día ni repetir producto hasta completar el catálogo y reiniciar el ciclo.",
+  "catalog_source": "Firestore (el-grano-de-oro-db: catalogItems + blogPosts)",
+  "website": "https://granodeoro-menu.cloud.run/",
+  "daily_pillar_rotation": [
+    "catalog",
+    "recetas",
+    "salud"
+  ],
+  "rotation_rule": "Ciclo diario continuo: Día 1 Catálogo → Día 2 Blog Recetas → Día 3 Blog Salud → repite sin repetir productos ni artículos hasta completar cada colección.",
   "feed_posts": {
     "frequency": "Diario (Lunes a Domingo)",
     "count_per_day": 1,
@@ -20,6 +26,6 @@
     "days": ["Sábado"],
     "peak_time_vet": "6:30 PM",
     "platforms": ["Instagram Reels (@elgranodeoro_ve)"],
-    "format": "1080x1920 (9:16), voz femenina venezolana (es-VE-PaolaNeural), subtítulos limpios y llamado a la acción a WhatsApp"
+    "format": "1080x1920 (9:16), voz femenina venezolana (es-VE-PaolaNeural), música ambiental y llamado a la acción a WhatsApp y web"
   }
 }

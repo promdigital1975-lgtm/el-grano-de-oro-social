@@ -182,10 +182,10 @@ def upload_file_to_terabox(
 
 
 def backup_files_to_terabox(files: list[Path], date_str: str, subfolder: str = "") -> list[dict[str, Any]]:
-    """Respalda una lista de archivos en `/BetelColores/<date_str>/<subfolder>` si TERABOX_NDUS_COOKIE existe."""
+    """Respalda una lista de archivos en `/ElGranoDeOro/<date_str>/<subfolder>` si TERABOX_NDUS_COOKIE existe."""
     if not _get_ndus_cookie():
         return []
-    remote_dir = f"/BetelColores/{date_str}"
+    remote_dir = f"/ElGranoDeOro/{date_str}"
     if subfolder:
         remote_dir = f"{remote_dir}/{subfolder.strip('/')}"
     return [upload_file_to_terabox(Path(f), remote_dir=remote_dir) for f in files if Path(f).exists()]

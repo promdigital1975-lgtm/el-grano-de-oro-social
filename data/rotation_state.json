@@ -1,10 +1,12 @@
 {
-  "cycle_used": [],
-  "video_cycle_used": [],
+  "pillar_cycle": ["catalog", "recetas", "salud"],
+  "next_feed_pillar_index": 0,
+  "next_carousel_pillar_index": 1,
+  "next_video_pillar_index": 0,
+  "catalog_cycle_used": [],
+  "recetas_cycle_used": [],
+  "salud_cycle_used": [],
   "carousel_cycle_used": [],
-  "last_video_product_id": null,
-  "last_video_had_avatar": false,
-  "last_carousel_product_id": null,
-  "last_grid_polarity": "light",
+  "video_cycle_used": [],
   "history": []
 }

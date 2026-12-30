@@ -39,6 +39,9 @@ jobs:
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
+          CLOUDINARY_CLOUD_NAME: "anljc6uz"
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
           TERABOX_NDUS_COOKIE: ${{ secrets.TERABOX_NDUS_COOKIE }}
         run: |
           SLOT="${{ github.event.inputs.slot }}"
@@ -55,7 +58,7 @@ jobs:
         run: |
           git config user.name "ElGranoDeOroBot"
           git config user.email "bot@elgranodeoro.com"
-          git add data/rotation_state.json data/music_rotation.json output/queue/ || true
+          git add data/rotation_state.json data/catalog.json data/blog_recetas.json data/blog_salud.json || true
           if ! git diff --staged --quiet; then
             git commit -m "chore: update rotation state after auto-publish"
             git pull --rebase --autostash origin main
