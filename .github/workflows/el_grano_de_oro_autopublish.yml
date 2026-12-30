@@ -2,7 +2,7 @@ name: El Grano de Oro Auto-Publish (Hora Venezuela VET)
 
 on:
   schedule:
-    # 11:00 AM VET (15:00 UTC) - Diario: 1 publicación en el feed de Instagram (@elgranodeoro_ve)
+    # 11:00 AM VET (15:00 UTC) - Diario: 1 publicación en el feed + su Historia 9:16 (@elgranodeoro_ve)
     - cron: "0 15 * * *"
     # 6:30 PM VET (22:30 UTC) - Martes (2) y Jueves (4): Carrusel Profesional
     - cron: "30 22 * * 2,4"

@@ -396,6 +396,117 @@ def build_feed_card_html(item: dict[str, Any], pillar: str, photo_path: Path) ->
 </html>"""
 
 
+def build_story_card_html(item: dict[str, Any], pillar: str, photo_path: Path) -> str:
+    """Diseña una Historia vertical 9:16 (1080x1920) respetando las zonas seguras de Instagram Stories."""
+    meta = PILLAR_META[pillar]
+    logo_path = ASSETS_DIR / "brand" / "logo-el-grano-de-oro.png"
+    logo_uri = _img_to_data_uri(logo_path) if logo_path.exists() else ""
+    photo_uri = _img_to_data_uri(photo_path)
+    title = html.escape(item["name"])
+    summary = html.escape((item.get("short_description") or "")[:175])
+    cat_label = html.escape((item.get("categories") or [pillar.title()])[0].upper())
+    wa = html.escape(get_brand().get("whatsapp_display", "+58 412-489-8245"))
+
+    if pillar == "catalog":
+        story_cta = "📲 Pídelo hoy por WhatsApp"
+    elif pillar == "recetas":
+        story_cta = "🥣 Receta completa en nuestro blog"
+    else:
+        story_cta = "🌿 Lee la guía completa en el blog"
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{
+    width: 1080px; height: 1920px; overflow: hidden;
+    font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif;
+    background: {meta['bg_dark']}; color: #FAF6EE; position: relative;
+  }}
+  .photo-wrap {{
+    position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden;
+  }}
+  .photo-wrap img {{
+    width: 100%; height: 100%; object-fit: cover; object-position: center;
+    filter: brightness(0.84);
+  }}
+  .photo-overlay {{
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,14,10,0.72) 0%, rgba(20,14,10,0.12) 28%, rgba(20,14,10,0.22) 52%, rgba(20,14,10,0.92) 78%, {meta['bg_dark']} 100%);
+  }}
+  .topbar {{
+    position: absolute; top: 185px; left: 60px; right: 60px;
+    display: flex; justify-content: space-between; align-items: center; z-index: 3;
+  }}
+  .brand-pill {{
+    display: flex; align-items: center; gap: 16px;
+    background: rgba(27,20,14,0.82); border: 1.5px solid rgba(200,155,60,0.65);
+    padding: 14px 26px; border-radius: 999px;
+  }}
+  .brand-pill img {{ width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }}
+  .brand-pill span {{ font-size: 25px; font-weight: 700; color: #FAF6EE; }}
+  .badge {{
+    background: {meta['accent']}; color: #1B140E;
+    font-size: 21px; font-weight: 800; letter-spacing: 1.5px;
+    padding: 14px 26px; border-radius: 999px; text-transform: uppercase;
+  }}
+  .card {{
+    position: absolute; left: 58px; right: 58px; bottom: 230px; z-index: 3;
+    background: rgba(27,20,14,0.90); border: 2px solid rgba(200,155,60,0.48);
+    border-radius: 38px; padding: 50px 48px;
+    box-shadow: 0 28px 64px rgba(0,0,0,0.55);
+  }}
+  .eyebrow {{
+    font-size: 21px; font-weight: 800; letter-spacing: 2.2px;
+    color: {meta['accent']}; margin-bottom: 18px; text-transform: uppercase;
+  }}
+  h1 {{
+    font-family: Georgia, 'DejaVu Serif', serif;
+    font-size: 56px; line-height: 1.12; font-weight: 700;
+    color: #FFFDF8; margin-bottom: 24px;
+  }}
+  .summary {{
+    font-size: 28px; line-height: 1.48; color: #E9DEC9; margin-bottom: 36px;
+  }}
+  .cta-bar {{
+    background: {meta['accent']}; color: #1B140E;
+    font-size: 26px; font-weight: 800; text-align: center;
+    padding: 22px 28px; border-radius: 999px; margin-bottom: 22px;
+  }}
+  .meta-foot {{
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 22px; color: #D8CBB5;
+  }}
+</style>
+</head>
+<body>
+  <div class="photo-wrap">
+    <img src="{photo_uri}" alt="{title}" />
+    <div class="photo-overlay"></div>
+  </div>
+  <div class="topbar">
+    <div class="brand-pill">
+      {f'<img src="{logo_uri}" alt="Logo" />' if logo_uri else ''}
+      <span>El Grano de Oro</span>
+    </div>
+    <div class="badge">{cat_label}</div>
+  </div>
+  <div class="card">
+    <div class="eyebrow">{meta['eyebrow']}</div>
+    <h1>{title}</h1>
+    <p class="summary">{summary}</p>
+    <div class="cta-bar">{story_cta}</div>
+    <div class="meta-foot">
+      <span>@elgranodeoro_ve · granodeoro-menu.cloud.run</span>
+      <span>{wa}</span>
+    </div>
+  </div>
+</body>
+</html>"""
+
+
 def build_carousel_slides_html(item: dict[str, Any], pillar: str, photo_path: Path) -> list[str]:
     meta = PILLAR_META[pillar]
     logo_path = ASSETS_DIR / "brand" / "logo-el-grano-de-oro.png"
@@ -632,6 +743,18 @@ def publish_instagram_feed(image_path: Path, caption: str) -> dict[str, Any]:
     return {"instagram_media_id": pub.get("id"), "image_url": img_url}
 
 
+def publish_instagram_story(image_path: Path) -> dict[str, Any]:
+    token = os.environ.get("META_ACCESS_TOKEN", "").strip()
+    ig_id = (os.environ.get("IG_BUSINESS_ID") or get_social().get("instagram_id") or "").strip()
+    if not token or not ig_id or ig_id.startswith("PEGAR_"):
+        raise RuntimeError("Falta META_ACCESS_TOKEN o IG_BUSINESS_ID para publicar Historia en Instagram.")
+    img_url = upload_to_cloudinary(image_path, resource_type="image")
+    c = _ig_post(f"{ig_id}/media", token, {"media_type": "STORIES", "image_url": img_url})
+    _ig_wait_container(c["id"], token)
+    pub = _ig_post(f"{ig_id}/media_publish", token, {"creation_id": c["id"]})
+    return {"instagram_story_id": pub.get("id"), "story_url": img_url}
+
+
 def publish_instagram_carousel(slide_paths: list[Path], caption: str) -> dict[str, Any]:
     token = os.environ.get("META_ACCESS_TOKEN", "").strip()
     ig_id = (os.environ.get("IG_BUSINESS_ID") or get_social().get("instagram_id") or "").strip()
@@ -682,14 +805,18 @@ def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False)
     photo_path = ensure_local_image(item)
     out_dir = OUTPUT_DIR / today_str
     flyer_jpg = out_dir / f"feed_{pillar}_{item['slug'][:35]}.jpg"
-    render_html_to_jpg([{"html": build_feed_card_html(item, pillar, photo_path), "out_path": flyer_jpg, "width": 1080, "height": 1350}])
+    story_jpg = out_dir / f"story_{pillar}_{item['slug'][:35]}.jpg"
+    render_html_to_jpg([
+        {"html": build_feed_card_html(item, pillar, photo_path), "out_path": flyer_jpg, "width": 1080, "height": 1350},
+        {"html": build_story_card_html(item, pillar, photo_path), "out_path": story_jpg, "width": 1080, "height": 1920},
+    ])
     caption = build_instagram_caption(item, pillar, format_kind="feed")
     (out_dir / f"feed_{pillar}_{item['slug'][:35]}_caption.txt").write_text(caption, encoding="utf-8")
 
     state["next_feed_pillar_index"] = (idx + 1) % len(cycle)
     state["history"].append({
         "date": today_str,
-        "slot": "feed",
+        "slot": "feed_and_story",
         "pillar": pillar,
         "item_id": item["id"],
         "item_name": item["name"],
@@ -699,12 +826,13 @@ def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False)
     result: dict[str, Any] = {
         "ok": True,
         "mode": "dry_run" if dry_run else "live",
-        "slot": "feed",
+        "slot": "feed_and_story",
         "pillar": pillar,
         "next_pillar": cycle[state["next_feed_pillar_index"]],
         "item_id": item["id"],
         "item_name": item["name"],
         "image": str(flyer_jpg),
+        "story": str(story_jpg),
     }
 
     if dry_run:
@@ -714,8 +842,12 @@ def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False)
 
     pub = publish_instagram_feed(flyer_jpg, caption)
     result["publish"] = pub
+    try:
+        result["publish_story"] = publish_instagram_story(story_jpg)
+    except Exception as exc:
+        result["publish_story_error"] = str(exc)
     save_state(state)
-    tb = backup_files_to_terabox([flyer_jpg], today_str, subfolder=f"feed_{pillar}")
+    tb = backup_files_to_terabox([flyer_jpg, story_jpg], today_str, subfolder=f"feed_{pillar}")
     if tb:
         result["terabox_backup"] = tb
     return result

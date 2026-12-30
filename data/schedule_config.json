@@ -12,8 +12,10 @@
   "feed_posts": {
     "frequency": "Diario (Lunes a Domingo)",
     "count_per_day": 1,
+    "stories_included": true,
+    "story_format": "1080x1920 (9:16) generada automáticamente a partir de la misma publicación del día",
     "peak_time_vet": "11:00 AM",
-    "platforms": ["Instagram (@elgranodeoro_ve)"]
+    "platforms": ["Instagram Feed + Historias (@elgranodeoro_ve)"]
   },
   "carousels": {
     "frequency": "2 veces por semana",
