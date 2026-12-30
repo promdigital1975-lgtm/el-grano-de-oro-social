@@ -277,7 +277,43 @@ def build_instagram_caption(item: dict[str, Any], pillar: str, format_kind: str 
 
 
 # ---------------------------------------------------------------------------
-# Renderizado HTML -> JPG con Playwright (4:5 Feed y Carrusel)
+# Redimensionado limpio de las fotos originales de la web (sin modificarlas)
+# ---------------------------------------------------------------------------
+
+def resize_photo_feed(photo_path: Path, out_path: Path, size: tuple[int, int] = (1080, 1080)) -> Path:
+    """Redimensiona la foto original de la web a 1080x1080 (Instagram Feed) sin alterar ni agregar textos."""
+    from PIL import Image, ImageOps
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(photo_path) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        fitted = ImageOps.fit(im, size, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+        fitted.save(out_path, format="JPEG", quality=95, optimize=True)
+    return out_path
+
+
+def resize_photo_story(photo_path: Path, out_path: Path, size: tuple[int, int] = (1080, 1920)) -> Path:
+    """Adapta la foto original de la web a 1080x1920 (Instagram Stories/Reels) manteniendo la foto íntegra sin textos."""
+    from PIL import Image, ImageFilter, ImageOps
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    target_w, target_h = size
+    with Image.open(photo_path) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        # Fondo suave a partir de la misma foto para llenar 9:16 sin recortar la imagen original
+        bg = ImageOps.fit(im, (target_w, target_h), method=Image.Resampling.LANCZOS)
+        bg = bg.filter(ImageFilter.GaussianBlur(radius=36))
+        # Foto original completa ajustada al ancho 1080px sin recortar ni modificar
+        fg = ImageOps.contain(im, (target_w, target_h), method=Image.Resampling.LANCZOS)
+        x = (target_w - fg.width) // 2
+        y = (target_h - fg.height) // 2
+        bg.paste(fg, (x, y))
+        bg.save(out_path, format="JPEG", quality=95, optimize=True)
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# Renderizado HTML -> JPG con Playwright (láminas informativas de Carrusel)
 # ---------------------------------------------------------------------------
 
 def render_html_to_jpg(jobs: list[dict[str, Any]]) -> None:
@@ -610,42 +646,9 @@ def build_reel_video(item: dict[str, Any], pillar: str, photo_path: Path, out_mp
     )
     dur = max(10.0, min(45.0, float(probe.stdout.strip()) + 1.2))
 
-    # Renderizar portada vertical 1080x1920 con Playwright
+    # Adaptar la foto original de la web a 1080x1920 sin agregar textos ni modificarla
     frame_jpg = tmp_dir / "reel_frame.jpg"
-    meta = PILLAR_META[pillar]
-    logo_path = ASSETS_DIR / "brand" / "logo-el-grano-de-oro.png"
-    logo_uri = _img_to_data_uri(logo_path) if logo_path.exists() else ""
-    photo_uri = _img_to_data_uri(photo_path)
-    reel_html = f"""<!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8" /><style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{
-    width: 1080px; height: 1920px; background: {meta['bg_dark']}; color: #FAF6EE;
-    font-family: 'DejaVu Sans', sans-serif; position: relative; overflow: hidden;
-  }}
-  .bg {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.72); }}
-  .grad {{ position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,14,10,0.65) 0%, rgba(20,14,10,0.15) 40%, rgba(20,14,10,0.92) 85%, #140E0A 100%); }}
-  .top {{ position: absolute; top: 90px; left: 64px; right: 64px; display: flex; justify-content: space-between; align-items: center; }}
-  .brand {{ display: flex; align-items: center; gap: 18px; background: rgba(27,20,14,0.82); padding: 14px 26px; border-radius: 999px; border: 1.5px solid {meta['accent']}; }}
-  .brand img {{ width: 52px; height: 52px; border-radius: 50%; }}
-  .brand span {{ font-size: 26px; font-weight: 700; }}
-  .box {{ position: absolute; left: 64px; right: 64px; bottom: 160px; background: rgba(27,20,14,0.88); border: 2px solid rgba(200,155,60,0.45); border-radius: 36px; padding: 52px; }}
-  .eyebrow {{ font-size: 22px; letter-spacing: 2px; color: {meta['accent']}; font-weight: 800; margin-bottom: 18px; }}
-  h1 {{ font-family: Georgia, serif; font-size: 56px; line-height: 1.15; margin-bottom: 24px; }}
-  p {{ font-size: 28px; line-height: 1.45; color: #E8DEC9; margin-bottom: 28px; }}
-  .cta {{ font-size: 24px; font-weight: 700; color: {meta['accent']}; }}
-</style></head><body>
-  <img class="bg" src="{photo_uri}" />
-  <div class="grad"></div>
-  <div class="top"><div class="brand">{f'<img src="{logo_uri}" />' if logo_uri else ''}<span>El Grano de Oro</span></div></div>
-  <div class="box">
-    <div class="eyebrow">{meta['eyebrow']}</div>
-    <h1>{html.escape(item['name'])}</h1>
-    <p>{html.escape((item.get('short_description') or '')[:180])}</p>
-    <div class="cta">📲 WhatsApp +58 412-489-8245 · @elgranodeoro_ve</div>
-  </div>
-</body></html>"""
-    render_html_to_jpg([{"html": reel_html, "out_path": frame_jpg, "width": 1080, "height": 1920}])
+    resize_photo_story(photo_path, frame_jpg, size=(1080, 1920))
 
     music_file = ASSETS_DIR / "music" / "02_luxury_architectural_chill.mp3"
     frames = int(dur * 30)
@@ -806,10 +809,8 @@ def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False)
     out_dir = OUTPUT_DIR / today_str
     flyer_jpg = out_dir / f"feed_{pillar}_{item['slug'][:35]}.jpg"
     story_jpg = out_dir / f"story_{pillar}_{item['slug'][:35]}.jpg"
-    render_html_to_jpg([
-        {"html": build_feed_card_html(item, pillar, photo_path), "out_path": flyer_jpg, "width": 1080, "height": 1350},
-        {"html": build_story_card_html(item, pillar, photo_path), "out_path": story_jpg, "width": 1080, "height": 1920},
-    ])
+    resize_photo_feed(photo_path, flyer_jpg, size=(1080, 1080))
+    resize_photo_story(photo_path, story_jpg, size=(1080, 1920))
     caption = build_instagram_caption(item, pillar, format_kind="feed")
     (out_dir / f"feed_{pillar}_{item['slug'][:35]}_caption.txt").write_text(caption, encoding="utf-8")
 
@@ -867,12 +868,18 @@ def run_carousel_slot(dry_run: bool = False) -> dict[str, Any]:
     out_dir = OUTPUT_DIR / today_str / f"carousel_{pillar}_{item['slug'][:28]}"
     slides_html = build_carousel_slides_html(item, pillar, photo_path)
     slide_paths: list[Path] = []
+    # Lámina 1: foto original de la web sin modificar, redimensionada a 1080x1080
+    cover_path = out_dir / "slide_01.jpg"
+    resize_photo_feed(photo_path, cover_path, size=(1080, 1080))
+    slide_paths.append(cover_path)
+    # Láminas 2-5: tarjetas informativas en 1080x1080
     jobs = []
-    for i, shtml in enumerate(slides_html, start=1):
+    for i, shtml in enumerate(slides_html[1:], start=2):
         sp = out_dir / f"slide_{i:02d}.jpg"
         slide_paths.append(sp)
-        jobs.append({"html": shtml, "out_path": sp, "width": 1080, "height": 1350})
-    render_html_to_jpg(jobs)
+        jobs.append({"html": shtml.replace("height: 1350px;", "height: 1080px;"), "out_path": sp, "width": 1080, "height": 1080})
+    if jobs:
+        render_html_to_jpg(jobs)
 
     caption = build_instagram_caption(item, pillar, format_kind="carousel")
     (out_dir / "caption.txt").write_text(caption, encoding="utf-8")
