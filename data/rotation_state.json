@@ -1,12 +1,31 @@
 {
-  "pillar_cycle": ["catalog", "recetas", "salud"],
-  "next_feed_pillar_index": 0,
+  "pillar_cycle": [
+    "catalog",
+    "recetas",
+    "salud"
+  ],
+  "next_feed_pillar_index": 1,
   "next_carousel_pillar_index": 1,
   "next_video_pillar_index": 0,
-  "catalog_cycle_used": [],
+  "catalog_cycle_used": [
+    "ajonjoli-blanco-1kg",
+    "ajonjoli-negro-1kg",
+    "barra-turron-ajonjoli-50g",
+    "pasta-ajonjoli-tahini-1l",
+    "turron-ajonjoli-50g"
+  ],
   "recetas_cycle_used": [],
   "salud_cycle_used": [],
   "carousel_cycle_used": [],
   "video_cycle_used": [],
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-30",
+      "slot": "feed_and_story",
+      "pillar": "catalog",
+      "item_id": "turron-ajonjoli-50g",
+      "item_name": "Barra de Turrón de Ajonjolí (50g)",
+      "cycle_reset": false
+    }
+  ]
 }
