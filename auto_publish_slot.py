@@ -226,54 +226,131 @@ def extract_key_points(item: dict[str, Any], max_points: int = 3) -> list[tuple[
     return points[:max_points]
 
 
-def build_instagram_caption(item: dict[str, Any], pillar: str, format_kind: str = "feed") -> str:
+def _summarize_article_for_sales(item: dict[str, Any], pillar: str) -> str:
+    """Transforma el contenido largo del artículo de la web en un resumen vendedor con viñetas cortas."""
+    pts = extract_key_points(item, max_points=3)
+    bullets: list[str] = []
+    icons = ["🥄", "✅", "✨"] if pillar == "recetas" else ["💚", "🌿", "⭐"]
+    for idx, (head, body) in enumerate(pts):
+        short_body = body.strip()
+        if len(short_body) > 130:
+            short_body = short_body[:127].rsplit(" ", 1)[0] + "..."
+        bullets.append(f"{icons[idx % len(icons)]} {head}: {short_body}")
+    return "\n".join(bullets)
+
+
+def _build_social_caption(item: dict[str, Any], pillar: str, format_kind: str = "feed", platform: str = "instagram") -> str:
     brand = get_brand()
-    social = get_social()
     wa = brand.get("whatsapp_display", "+58 412-489-8245")
+    wa_e164 = brand.get("whatsapp_e164", "584124898245")
     site = brand.get("website_domain", "granodeoro-menu.cloud.run")
     title = item["name"]
-    summary = item.get("short_description") or item.get("seo_description") or ""
+    summary = (item.get("short_description") or item.get("seo_description") or "").strip()
     link = item.get("permalink") or f"https://{site}/"
 
+    is_ig = platform == "instagram"
+
     if pillar == "catalog":
-        hook = f"✨ {title}"
+        hook = f"🌾✨ ¿Buscas calidad 100% natural? Conoce nuestro {title} 💛"
+        if format_kind == "carousel":
+            hook = f"👉 Desliza y descubre por qué todos eligen {title} 🌾✨"
+        elif format_kind == "video":
+            hook = f"🎥 ¡Mira de cerca nuestro {title}! 🌾✨"
+
+        web_cta = (
+            "🌐 Visita nuestra página web para ver todo el catálogo — el enlace está anclado en los links de la descripción de nuestra cuenta (@elgranodeoro_ve) 🔗"
+            if is_ig
+            else f"🌐 Mira el catálogo completo en nuestra página web:\n👉 https://{site}/"
+        )
+        wa_cta = (
+            f"📲 ¿Quieres cotizar o hacer tu pedido hoy? Escríbenos directo al WhatsApp {wa} (atención rápida al detal y al mayor) 💬👇"
+            if is_ig
+            else f"📲 ¿Quieres presupuesto o hacer tu pedido hoy? Escríbenos directo al WhatsApp {wa}:\n👉 https://wa.me/{wa_e164}"
+        )
         body = (
             f"{summary}\n\n"
-            f"🌾 Pureza, aroma y frescura directo del campo a tu mesa o negocio.\n"
-            f"📦 Disponible al detal y al mayor.\n"
-            f"📲 Haz tu pedido por WhatsApp: {wa}\n"
-            f"🌐 Catálogo completo: {site}"
+            f"💛 ¿Por qué elegir El Grano de Oro?\n"
+            f"✅ 100% natural, fresco y seleccionado directo del campo\n"
+            f"✅ Ideal para tu hogar, panadería, restaurante o emprendimiento\n"
+            f"✅ Ventas al detal y al mayor con atención personalizada\n\n"
+            f"{web_cta}\n\n"
+            f"{wa_cta}"
         )
-        extra_tags = ["#CatalogoElGranoDeOro", "#AlMayorYDetal", "#AjonjoliVenezuela"]
+        tags = [
+            "#ElGranoDeOro", "#Ajonjoli", "#SemillasDeAjonjoli", "#100PorCientoNatural",
+            "#AlimentacionSaludable", "#ComidaSaludable", "#Venezuela", "#EmprendedoresVenezuela",
+            "#AlMayorYDetal", "#VidaSana", "#TendenciaSaludable", "#Tahini",
+        ]
     elif pillar == "recetas":
-        hook = f"🥣 Receta del día: {title}"
+        hook = f"🥣✨ ¡Prepara hoy esta delicia! {title} 🤤"
+        if format_kind == "carousel":
+            hook = f"👉 Desliza y guarda esta receta fácil: {title} 🥣✨"
+        elif format_kind == "video":
+            hook = f"🎥 ¡Receta rápida y deliciosa! {title} 🥣✨"
+
+        recap = _summarize_article_for_sales(item, "recetas")
+        web_cta = (
+            "📖 Para ver el artículo y la receta completa visita nuestra página web — la dirección está anclada en los links de la descripción de nuestra cuenta (@elgranodeoro_ve) 🔗✨"
+            if is_ig
+            else f"📖 Para ver el artículo y la receta completa visita nuestra página web:\n👉 {link}"
+        )
+        wa_cta = (
+            f"🛒 ¿Quieres preparar esta receta en casa con ingredientes 100% naturales? Pide tu ajonjolí o tahini artesanal por WhatsApp al {wa} (detal y al mayor) 📲💛"
+            if is_ig
+            else f"🛒 ¿Quieres preparar esta receta con ingredientes 100% naturales? Haz tu pedido por WhatsApp ({wa}):\n👉 https://wa.me/{wa_e164}"
+        )
         body = (
             f"{summary}\n\n"
-            f"⏱️ Lectura rápida: {item.get('read_time', '3 min')}\n"
-            f"📖 Mira los ingredientes y el paso a paso completo en nuestro blog:\n"
-            f"👉 {link}\n\n"
-            f"📲 ¿Necesitas ajonjolí o tahini artesanal para prepararla? Escríbenos al {wa}"
+            f"🔥 Resumen rápido de la receta:\n"
+            f"{recap}\n\n"
+            f"{web_cta}\n\n"
+            f"{wa_cta}"
         )
-        extra_tags = ["#RecetasConAjonjoli", "#RecetasSaludables", "#CocinaNatural", "#Tahini"]
+        tags = [
+            "#RecetasSaludables", "#RecetasFaciles", "#RecetasConAjonjoli", "#ElGranoDeOro",
+            "#CocinaSaludable", "#Tahini", "#SnacksSaludables", "#AlimentacionConsciente",
+            "#CocinaVenezuela", "#ComidaReal", "#VidaSaludable", "#Venezuela",
+        ]
     else:
-        hook = f"🌿 Salud y Bienestar: {title}"
+        hook = f"🌿💚 ¿Sabías esto? {title} ✨"
+        if format_kind == "carousel":
+            hook = f"👉 Desliza y descubre este secreto natural: {title} 🌿💚"
+        elif format_kind == "video":
+            hook = f"🎥 Tu salud merece lo natural: {title} 🌿💚"
+
+        recap = _summarize_article_for_sales(item, "salud")
+        web_cta = (
+            "📖 Para ver el artículo completo visita nuestra página web — la dirección está anclada en los links de la descripción de nuestra cuenta (@elgranodeoro_ve) 🔗✨"
+            if is_ig
+            else f"📖 Para ver el artículo completo visita nuestra página web:\n👉 {link}"
+        )
+        wa_cta = (
+            f"🌾 Empieza hoy a cuidar tu bienestar con semillas de ajonjolí 100% naturales. Solicita tu presupuesto o haz tu pedido por WhatsApp al {wa} 📲💚"
+            if is_ig
+            else f"🌾 Empieza hoy a cuidar tu bienestar con semillas 100% naturales. Haz tu pedido por WhatsApp ({wa}):\n👉 https://wa.me/{wa_e164}"
+        )
         body = (
             f"{summary}\n\n"
-            f"⏱️ Lectura: {item.get('read_time', '4 min')}\n"
-            f"📖 Lee la guía completa en nuestro blog:\n"
-            f"👉 {link}\n\n"
-            f"🌾 Cuida tu alimentación con semillas 100% naturales de El Grano de Oro.\n"
-            f"📲 Pedidos: {wa}"
+            f"💡 Claves principales del artículo:\n"
+            f"{recap}\n\n"
+            f"{web_cta}\n\n"
+            f"{wa_cta}"
         )
-        extra_tags = ["#SaludNatural", "#BeneficiosDelAjonjoli", "#Nutricion", "#Bienestar"]
+        tags = [
+            "#SaludNatural", "#BeneficiosDelAjonjoli", "#Bienestar", "#Nutricion",
+            "#ElGranoDeOro", "#VidaSana", "#HabitosSaludables", "#Superalimentos",
+            "#AlimentacionSaludable", "#SaludVenezuela", "#100PorCientoNatural", "#Venezuela",
+        ]
 
-    if format_kind == "carousel":
-        hook = f"👉 Desliza para ver todo: {title}"
-    elif format_kind == "video":
-        hook = f"🎥 {title}"
-
-    tags = list(dict.fromkeys((social.get("base_hashtags") or []) + extra_tags))[:10]
     return f"{hook}\n\n{body}\n\n{' '.join(tags)}"
+
+
+def build_instagram_caption(item: dict[str, Any], pillar: str, format_kind: str = "feed") -> str:
+    return _build_social_caption(item, pillar, format_kind=format_kind, platform="instagram")
+
+
+def build_facebook_caption(item: dict[str, Any], pillar: str, format_kind: str = "feed") -> str:
+    return _build_social_caption(item, pillar, format_kind=format_kind, platform="facebook")
 
 
 # ---------------------------------------------------------------------------
@@ -795,6 +872,32 @@ def publish_instagram_reel(video_path: Path, caption: str) -> dict[str, Any]:
 # Ejecutores por bloque horario
 # ---------------------------------------------------------------------------
 
+def _get_fb_page_credentials() -> tuple[str, str]:
+    token = os.environ.get("META_ACCESS_TOKEN", "").strip()
+    page_id = (os.environ.get("FB_PAGE_ID") or get_social().get("facebook_page_id") or "").strip()
+    if not token or not page_id:
+        raise RuntimeError("Falta META_ACCESS_TOKEN o FB_PAGE_ID para publicar en Facebook Fan Page.")
+    url = f"{GRAPH_BASE}/me/accounts?fields=id,access_token&limit=50"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        pages = json.loads(resp.read().decode("utf-8")).get("data", [])
+    match = next((p for p in pages if str(p.get("id")) == page_id), None)
+    page_token = (match or {}).get("access_token") or token
+    return page_id, page_token
+
+
+def publish_facebook_photo(image_url: str, caption: str) -> dict[str, Any]:
+    page_id, page_token = _get_fb_page_credentials()
+    res = _ig_post(f"{page_id}/photos", page_token, {"url": image_url, "message": caption, "published": "true"})
+    return {"facebook_photo_id": res.get("id"), "facebook_post_id": res.get("post_id")}
+
+
+def publish_facebook_video(video_url: str, caption: str) -> dict[str, Any]:
+    page_id, page_token = _get_fb_page_credentials()
+    res = _ig_post(f"{page_id}/videos", page_token, {"file_url": video_url, "description": caption})
+    return {"facebook_video_id": res.get("id")}
+
+
 def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False) -> dict[str, Any]:
     today_str = datetime.now(VET).date().isoformat()
     collections = load_collections(refresh_live=True)
@@ -811,8 +914,10 @@ def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False)
     story_jpg = out_dir / f"story_{pillar}_{item['slug'][:35]}.jpg"
     resize_photo_feed(photo_path, flyer_jpg, size=(1080, 1080))
     resize_photo_story(photo_path, story_jpg, size=(1080, 1920))
-    caption = build_instagram_caption(item, pillar, format_kind="feed")
-    (out_dir / f"feed_{pillar}_{item['slug'][:35]}_caption.txt").write_text(caption, encoding="utf-8")
+    ig_caption = build_instagram_caption(item, pillar, format_kind="feed")
+    fb_caption = build_facebook_caption(item, pillar, format_kind="feed")
+    (out_dir / f"feed_{pillar}_{item['slug'][:35]}_ig_caption.txt").write_text(ig_caption, encoding="utf-8")
+    (out_dir / f"feed_{pillar}_{item['slug'][:35]}_fb_caption.txt").write_text(fb_caption, encoding="utf-8")
 
     state["next_feed_pillar_index"] = (idx + 1) % len(cycle)
     state["history"].append({
@@ -841,12 +946,16 @@ def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False)
             save_state(state)
         return result
 
-    pub = publish_instagram_feed(flyer_jpg, caption)
-    result["publish"] = pub
+    pub = publish_instagram_feed(flyer_jpg, ig_caption)
+    result["publish_instagram"] = pub
     try:
         result["publish_story"] = publish_instagram_story(story_jpg)
     except Exception as exc:
         result["publish_story_error"] = str(exc)
+    try:
+        result["publish_facebook"] = publish_facebook_photo(pub["image_url"], fb_caption)
+    except Exception as exc:
+        result["publish_facebook_error"] = str(exc)
     save_state(state)
     tb = backup_files_to_terabox([flyer_jpg, story_jpg], today_str, subfolder=f"feed_{pillar}")
     if tb:
@@ -881,8 +990,10 @@ def run_carousel_slot(dry_run: bool = False) -> dict[str, Any]:
     if jobs:
         render_html_to_jpg(jobs)
 
-    caption = build_instagram_caption(item, pillar, format_kind="carousel")
-    (out_dir / "caption.txt").write_text(caption, encoding="utf-8")
+    ig_caption = build_instagram_caption(item, pillar, format_kind="carousel")
+    fb_caption = build_facebook_caption(item, pillar, format_kind="carousel")
+    (out_dir / "ig_caption.txt").write_text(ig_caption, encoding="utf-8")
+    (out_dir / "fb_caption.txt").write_text(fb_caption, encoding="utf-8")
 
     state["next_carousel_pillar_index"] = (idx + 1) % len(cycle)
     state["history"].append({
@@ -904,7 +1015,12 @@ def run_carousel_slot(dry_run: bool = False) -> dict[str, Any]:
     if dry_run:
         return result
 
-    result["publish"] = publish_instagram_carousel(slide_paths, caption)
+    result["publish_instagram"] = publish_instagram_carousel(slide_paths, ig_caption)
+    try:
+        cover_url = upload_to_cloudinary(cover_path, resource_type="image")
+        result["publish_facebook"] = publish_facebook_photo(cover_url, fb_caption)
+    except Exception as exc:
+        result["publish_facebook_error"] = str(exc)
     save_state(state)
     tb = backup_files_to_terabox(slide_paths, today_str, subfolder=f"carousel_{pillar}")
     if tb:
@@ -925,8 +1041,9 @@ def run_video_slot(dry_run: bool = False) -> dict[str, Any]:
     photo_path = ensure_local_image(item)
     out_mp4 = OUTPUT_DIR / today_str / f"reel_{pillar}_{item['slug'][:30]}.mp4"
     build_reel_video(item, pillar, photo_path, out_mp4)
-    caption = build_instagram_caption(item, pillar, format_kind="video")
-    (out_mp4.with_suffix(".txt")).write_text(caption, encoding="utf-8")
+    ig_caption = build_instagram_caption(item, pillar, format_kind="video")
+    fb_caption = build_facebook_caption(item, pillar, format_kind="video")
+    (out_mp4.with_suffix(".txt")).write_text(ig_caption, encoding="utf-8")
 
     state["next_video_pillar_index"] = (idx + 1) % len(cycle)
     state["history"].append({
@@ -948,7 +1065,12 @@ def run_video_slot(dry_run: bool = False) -> dict[str, Any]:
     if dry_run:
         return result
 
-    result["publish"] = publish_instagram_reel(out_mp4, caption)
+    pub_ig = publish_instagram_reel(out_mp4, ig_caption)
+    result["publish_instagram"] = pub_ig
+    try:
+        result["publish_facebook"] = publish_facebook_video(pub_ig["video_url"], fb_caption)
+    except Exception as exc:
+        result["publish_facebook_error"] = str(exc)
     save_state(state)
     tb = backup_files_to_terabox([out_mp4], today_str, subfolder=f"reel_{pillar}")
     if tb:
