@@ -5,7 +5,7 @@
     "salud"
   ],
   "next_feed_pillar_index": 0,
-  "next_carousel_pillar_index": 1,
+  "next_carousel_pillar_index": 2,
   "next_video_pillar_index": 0,
   "catalog_cycle_used": [
     "ajonjoli-blanco-1kg",
@@ -20,7 +20,9 @@
   "salud_cycle_used": [
     "salud-ajonjoli-calcio-huesos"
   ],
-  "carousel_cycle_used": [],
+  "carousel_cycle_used": [
+    "receta-bolitas-energeticas-tahini-cacao"
+  ],
   "video_cycle_used": [],
   "history": [
     {
@@ -46,6 +48,13 @@
       "item_id": "salud-ajonjoli-calcio-huesos",
       "item_name": "Ajonjolí y Calcio: Por Qué Fortalece Tus Huesos y Dientes de Forma Natural",
       "cycle_reset": false
+    },
+    {
+      "date": "2026-12-31",
+      "slot": "carousel",
+      "pillar": "recetas",
+      "item_id": "receta-bolitas-energeticas-tahini-cacao",
+      "item_name": "Bolitas Energéticas de Ajonjolí, Tahini, Avena y Cacao"
     }
   ]
 }
