@@ -466,59 +466,59 @@ def build_feed_card_html(item: dict[str, Any], pillar: str, photo_path: Path) ->
     position: absolute; inset: 0; width: 1080px; height: 1350px; overflow: hidden;
   }}
   .photo-wrap img {{
-    width: 100%; height: 100%; object-fit: cover; object-position: center 62%;
+    width: 100%; height: 100%; object-fit: cover; object-position: center 70%;
   }}
   .scrim-top {{
-    position: absolute; top: 0; left: 0; right: 0; height: 600px;
+    position: absolute; top: 0; left: 0; right: 0; height: 500px;
     background: linear-gradient(180deg,
-      rgba(16, 11, 7, 0.86) 0%,
-      rgba(16, 11, 7, 0.68) 42%,
-      rgba(16, 11, 7, 0.28) 76%,
+      rgba(16, 11, 7, 0.88) 0%,
+      rgba(16, 11, 7, 0.68) 44%,
+      rgba(16, 11, 7, 0.22) 78%,
       rgba(16, 11, 7, 0.0) 100%);
     z-index: 2;
   }}
   .scrim-bottom {{
-    position: absolute; bottom: 0; left: 0; right: 0; height: 240px;
+    position: absolute; bottom: 0; left: 0; right: 0; height: 220px;
     background: linear-gradient(0deg,
-      rgba(16, 11, 7, 0.78) 0%,
-      rgba(16, 11, 7, 0.32) 55%,
+      rgba(16, 11, 7, 0.80) 0%,
+      rgba(16, 11, 7, 0.30) 55%,
       rgba(16, 11, 7, 0.0) 100%);
     z-index: 2;
   }}
   .header {{
-    position: absolute; top: 44px; left: 64px; right: 64px;
+    position: absolute; top: 34px; left: 64px; right: 64px;
     display: flex; flex-direction: column; align-items: center; text-align: center;
     z-index: 3;
   }}
   .logo-wrap {{
-    display: flex; flex-direction: column; align-items: center; margin-bottom: 18px;
+    display: flex; flex-direction: column; align-items: center; margin-bottom: 12px;
   }}
   .logo-wrap img {{
-    height: 76px; width: auto; object-fit: contain;
+    height: 68px; width: auto; object-fit: contain;
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }}
   .brand-name {{
     font-family: Georgia, 'DejaVu Serif', serif;
-    font-size: 21px; font-weight: 700; letter-spacing: 4.5px;
+    font-size: 20px; font-weight: 700; letter-spacing: 4.5px;
     color: #E6C47A; text-transform: uppercase;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
   }}
   h1 {{
     font-family: Georgia, 'DejaVu Serif', serif;
-    font-size: {title_size}px; line-height: 1.08; font-weight: 700;
+    font-size: {title_size}px; line-height: 1.06; font-weight: 700;
     color: #E6C47A; letter-spacing: 1px;
     text-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
-    max-width: 950px; margin-bottom: 16px;
+    max-width: 940px; margin-bottom: 10px;
   }}
   .subtitle {{
-    font-size: 27px; line-height: 1.3; font-weight: 400;
+    font-size: 24px; line-height: 1.28; font-weight: 400;
     color: #FFFFFF; letter-spacing: 0.4px;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
-    max-width: 880px; margin-bottom: 20px;
+    max-width: 860px; margin-bottom: 14px;
   }}
   .divider {{
-    width: 340px; height: 2px;
+    width: 320px; height: 2px;
     background: linear-gradient(90deg, rgba(230,196,122,0) 0%, rgba(230,196,122,0.92) 50%, rgba(230,196,122,0) 100%);
   }}
   .footer-wrap {{
