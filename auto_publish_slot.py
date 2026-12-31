@@ -411,15 +411,45 @@ def render_html_to_jpg(jobs: list[dict[str, Any]]) -> None:
             browser.close()
 
 
+def _editorial_subtitle(item: dict[str, Any], pillar: str) -> str:
+    raw = (item.get("short_description") or "").strip()
+    if raw:
+        first = re.split(r"[.!?]\s+", raw)[0].strip().rstrip(".")
+        if 12 <= len(first) <= 68:
+            return first
+    if pillar == "catalog":
+        return "CALIDAD PREMIUM · DETAL Y AL MAYOR"
+    if pillar == "recetas":
+        return "Receta natural · Lista en minutos"
+    return "Bienestar natural en tu día a día"
+
+
 def build_feed_card_html(item: dict[str, Any], pillar: str, photo_path: Path) -> str:
-    meta = PILLAR_META[pillar]
+    """Diseña publicación vertical 4:5 (1080x1350) estilo editorial El Grano de Oro:
+    logo dorado centrado arriba, título Serif dorado, subtítulo blanco y pie elegante."""
     logo_path = ASSETS_DIR / "brand" / "logo-el-grano-de-oro.png"
     logo_uri = _img_to_data_uri(logo_path) if logo_path.exists() else ""
     photo_uri = _img_to_data_uri(photo_path)
-    title = html.escape(item["name"])
-    summary = html.escape((item.get("short_description") or "")[:190])
-    cat_label = html.escape((item.get("categories") or [pillar.title()])[0].upper())
-    wa = html.escape(get_brand().get("whatsapp_display", "+58 412-489-8245"))
+
+    raw_title = (item.get("name") or "El Grano de Oro").strip()
+    title = html.escape(raw_title.upper())
+    subtitle = html.escape(_editorial_subtitle(item, pillar))
+
+    # Ajusta tamaño de fuente del título según longitud para mantener armonía editorial
+    tlen = len(raw_title)
+    if tlen <= 22:
+        title_size = 74
+    elif tlen <= 36:
+        title_size = 62
+    elif tlen <= 52:
+        title_size = 52
+    else:
+        title_size = 44
+
+    if pillar == "catalog":
+        footer_html = '<div class="cta-pill">Pide directo por WhatsApp · <strong>elgranodeoro.cloud.run</strong></div>'
+    else:
+        footer_html = '<div class="footer-text">El Grano de Oro · @elgranodeoro_ve</div>'
 
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -430,102 +460,137 @@ def build_feed_card_html(item: dict[str, Any], pillar: str, photo_path: Path) ->
   body {{
     width: 1080px; height: 1350px; overflow: hidden;
     font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif;
-    background: {meta['bg_dark']}; color: #FAF6EE; position: relative;
+    background: #1B140E; color: #FAF6EE; position: relative;
   }}
   .photo-wrap {{
-    position: absolute; top: 0; left: 0; width: 1080px; height: 830px; overflow: hidden;
+    position: absolute; inset: 0; width: 1080px; height: 1350px; overflow: hidden;
   }}
   .photo-wrap img {{
-    width: 100%; height: 100%; object-fit: cover; object-position: center;
+    width: 100%; height: 100%; object-fit: cover; object-position: center 62%;
   }}
-  .photo-overlay {{
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(20,14,10,0.45) 0%, rgba(20,14,10,0.05) 35%, rgba(27,20,14,0.88) 88%, {meta['bg_dark']} 100%);
+  .scrim-top {{
+    position: absolute; top: 0; left: 0; right: 0; height: 600px;
+    background: linear-gradient(180deg,
+      rgba(16, 11, 7, 0.86) 0%,
+      rgba(16, 11, 7, 0.68) 42%,
+      rgba(16, 11, 7, 0.28) 76%,
+      rgba(16, 11, 7, 0.0) 100%);
+    z-index: 2;
   }}
-  .topbar {{
-    position: absolute; top: 44px; left: 54px; right: 54px;
-    display: flex; justify-content: space-between; align-items: center; z-index: 3;
+  .scrim-bottom {{
+    position: absolute; bottom: 0; left: 0; right: 0; height: 240px;
+    background: linear-gradient(0deg,
+      rgba(16, 11, 7, 0.78) 0%,
+      rgba(16, 11, 7, 0.32) 55%,
+      rgba(16, 11, 7, 0.0) 100%);
+    z-index: 2;
   }}
-  .brand-pill {{
-    display: flex; align-items: center; gap: 16px;
-    background: rgba(27,20,14,0.78); border: 1.5px solid rgba(200,155,60,0.55);
-    padding: 12px 22px; border-radius: 999px;
+  .header {{
+    position: absolute; top: 44px; left: 64px; right: 64px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    z-index: 3;
   }}
-  .brand-pill img {{ width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }}
-  .brand-pill span {{ font-size: 22px; font-weight: 700; letter-spacing: 0.6px; color: #FAF6EE; }}
-  .badge {{
-    background: {meta['accent']}; color: #1B140E;
-    font-size: 20px; font-weight: 800; letter-spacing: 1.5px;
-    padding: 12px 24px; border-radius: 999px; text-transform: uppercase;
+  .logo-wrap {{
+    display: flex; flex-direction: column; align-items: center; margin-bottom: 18px;
   }}
-  .content {{
-    position: absolute; left: 56px; right: 56px; bottom: 52px; z-index: 3;
-    background: rgba(30,22,16,0.92); border: 1.5px solid rgba(200,155,60,0.35);
-    border-radius: 32px; padding: 42px 46px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  .logo-wrap img {{
+    height: 76px; width: auto; object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+    margin-bottom: 8px;
   }}
-  .eyebrow {{
-    font-size: 19px; font-weight: 700; letter-spacing: 2.2px;
-    color: {meta['accent']}; margin-bottom: 16px; text-transform: uppercase;
+  .brand-name {{
+    font-family: Georgia, 'DejaVu Serif', serif;
+    font-size: 21px; font-weight: 700; letter-spacing: 4.5px;
+    color: #E6C47A; text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
   }}
   h1 {{
     font-family: Georgia, 'DejaVu Serif', serif;
-    font-size: 50px; line-height: 1.12; font-weight: 700;
-    color: #FFFDF8; margin-bottom: 20px;
+    font-size: {title_size}px; line-height: 1.08; font-weight: 700;
+    color: #E6C47A; letter-spacing: 1px;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
+    max-width: 950px; margin-bottom: 16px;
   }}
-  .summary {{
-    font-size: 25px; line-height: 1.45; color: #E5DAC9; margin-bottom: 30px;
+  .subtitle {{
+    font-size: 27px; line-height: 1.3; font-weight: 400;
+    color: #FFFFFF; letter-spacing: 0.4px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    max-width: 880px; margin-bottom: 20px;
   }}
-  .footer {{
-    display: flex; justify-content: space-between; align-items: center;
-    padding-top: 22px; border-top: 1px solid rgba(250,246,238,0.16);
-    font-size: 21px; color: #F2E6D0;
+  .divider {{
+    width: 340px; height: 2px;
+    background: linear-gradient(90deg, rgba(230,196,122,0) 0%, rgba(230,196,122,0.92) 50%, rgba(230,196,122,0) 100%);
   }}
-  .footer strong {{ color: {meta['accent']}; }}
+  .footer-wrap {{
+    position: absolute; bottom: 38px; left: 56px; right: 56px;
+    display: flex; justify-content: center; align-items: center;
+    z-index: 3;
+  }}
+  .cta-pill {{
+    background: rgba(250, 246, 238, 0.96);
+    border: 2.5px solid #C89B3C;
+    border-radius: 999px;
+    padding: 16px 40px;
+    font-size: 24px; color: #2A1D13;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }}
+  .cta-pill strong {{ color: #1B140E; font-weight: 700; }}
+  .footer-text {{
+    font-size: 25px; font-weight: 500; letter-spacing: 0.6px;
+    color: #E6C47A;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  }}
 </style>
 </head>
 <body>
   <div class="photo-wrap">
     <img src="{photo_uri}" alt="{title}" />
-    <div class="photo-overlay"></div>
   </div>
-  <div class="topbar">
-    <div class="brand-pill">
-      {f'<img src="{logo_uri}" alt="Logo" />' if logo_uri else ''}
-      <span>El Grano de Oro</span>
+  <div class="scrim-top"></div>
+  <div class="scrim-bottom"></div>
+  <div class="header">
+    <div class="logo-wrap">
+      {f'<img src="{logo_uri}" alt="El Grano de Oro" />' if logo_uri else ''}
+      <div class="brand-name">EL GRANO DE ORO</div>
     </div>
-    <div class="badge">{cat_label}</div>
-  </div>
-  <div class="content">
-    <div class="eyebrow">{meta['eyebrow']}</div>
     <h1>{title}</h1>
-    <p class="summary">{summary}</p>
-    <div class="footer">
-      <span><strong>@elgranodeoro_ve</strong> · {meta['cta_label']}</span>
-      <span>WhatsApp {wa}</span>
-    </div>
+    <div class="subtitle">{subtitle}</div>
+    <div class="divider"></div>
+  </div>
+  <div class="footer-wrap">
+    {footer_html}
   </div>
 </body>
 </html>"""
 
 
 def build_story_card_html(item: dict[str, Any], pillar: str, photo_path: Path) -> str:
-    """Diseña una Historia vertical 9:16 (1080x1920) respetando las zonas seguras de Instagram Stories."""
-    meta = PILLAR_META[pillar]
+    """Diseña Historia vertical 9:16 (1080x1920) con el mismo estilo editorial
+    de El Grano de Oro, respetando las zonas seguras de Instagram Stories."""
     logo_path = ASSETS_DIR / "brand" / "logo-el-grano-de-oro.png"
     logo_uri = _img_to_data_uri(logo_path) if logo_path.exists() else ""
     photo_uri = _img_to_data_uri(photo_path)
-    title = html.escape(item["name"])
-    summary = html.escape((item.get("short_description") or "")[:175])
-    cat_label = html.escape((item.get("categories") or [pillar.title()])[0].upper())
-    wa = html.escape(get_brand().get("whatsapp_display", "+58 412-489-8245"))
+
+    raw_title = (item.get("name") or "El Grano de Oro").strip()
+    title = html.escape(raw_title.upper())
+    subtitle = html.escape(_editorial_subtitle(item, pillar))
+
+    tlen = len(raw_title)
+    if tlen <= 22:
+        title_size = 76
+    elif tlen <= 36:
+        title_size = 64
+    elif tlen <= 52:
+        title_size = 54
+    else:
+        title_size = 46
 
     if pillar == "catalog":
-        story_cta = "📲 Pídelo hoy por WhatsApp"
+        pill_text = "Pide directo por WhatsApp · <strong>elgranodeoro.cloud.run</strong>"
     elif pillar == "recetas":
-        story_cta = "🥣 Receta completa en nuestro blog"
+        pill_text = "Receta completa en · <strong>elgranodeoro.cloud.run</strong>"
     else:
-        story_cta = "🌿 Lee la guía completa en el blog"
+        pill_text = "Guía completa en · <strong>elgranodeoro.cloud.run</strong>"
 
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -536,85 +601,106 @@ def build_story_card_html(item: dict[str, Any], pillar: str, photo_path: Path) -
   body {{
     width: 1080px; height: 1920px; overflow: hidden;
     font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif;
-    background: {meta['bg_dark']}; color: #FAF6EE; position: relative;
+    background: #1B140E; color: #FAF6EE; position: relative;
   }}
   .photo-wrap {{
     position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden;
   }}
   .photo-wrap img {{
     width: 100%; height: 100%; object-fit: cover; object-position: center;
-    filter: brightness(0.84);
   }}
-  .photo-overlay {{
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(20,14,10,0.72) 0%, rgba(20,14,10,0.12) 28%, rgba(20,14,10,0.22) 52%, rgba(20,14,10,0.92) 78%, {meta['bg_dark']} 100%);
+  .scrim-top {{
+    position: absolute; top: 0; left: 0; right: 0; height: 820px;
+    background: linear-gradient(180deg,
+      rgba(16, 11, 7, 0.88) 0%,
+      rgba(16, 11, 7, 0.68) 48%,
+      rgba(16, 11, 7, 0.22) 80%,
+      rgba(16, 11, 7, 0.0) 100%);
+    z-index: 2;
   }}
-  .topbar {{
-    position: absolute; top: 185px; left: 60px; right: 60px;
-    display: flex; justify-content: space-between; align-items: center; z-index: 3;
+  .scrim-bottom {{
+    position: absolute; bottom: 0; left: 0; right: 0; height: 420px;
+    background: linear-gradient(0deg,
+      rgba(16, 11, 7, 0.86) 0%,
+      rgba(16, 11, 7, 0.42) 55%,
+      rgba(16, 11, 7, 0.0) 100%);
+    z-index: 2;
   }}
-  .brand-pill {{
-    display: flex; align-items: center; gap: 16px;
-    background: rgba(27,20,14,0.82); border: 1.5px solid rgba(200,155,60,0.65);
-    padding: 14px 26px; border-radius: 999px;
+  .header {{
+    position: absolute; top: 190px; left: 64px; right: 64px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    z-index: 3;
   }}
-  .brand-pill img {{ width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }}
-  .brand-pill span {{ font-size: 25px; font-weight: 700; color: #FAF6EE; }}
-  .badge {{
-    background: {meta['accent']}; color: #1B140E;
-    font-size: 21px; font-weight: 800; letter-spacing: 1.5px;
-    padding: 14px 26px; border-radius: 999px; text-transform: uppercase;
+  .logo-wrap {{
+    display: flex; flex-direction: column; align-items: center; margin-bottom: 22px;
   }}
-  .card {{
-    position: absolute; left: 58px; right: 58px; bottom: 230px; z-index: 3;
-    background: rgba(27,20,14,0.90); border: 2px solid rgba(200,155,60,0.48);
-    border-radius: 38px; padding: 50px 48px;
-    box-shadow: 0 28px 64px rgba(0,0,0,0.55);
+  .logo-wrap img {{
+    height: 88px; width: auto; object-fit: contain;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.55));
+    margin-bottom: 10px;
   }}
-  .eyebrow {{
-    font-size: 21px; font-weight: 800; letter-spacing: 2.2px;
-    color: {meta['accent']}; margin-bottom: 18px; text-transform: uppercase;
+  .brand-name {{
+    font-family: Georgia, 'DejaVu Serif', serif;
+    font-size: 23px; font-weight: 700; letter-spacing: 5px;
+    color: #E6C47A; text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
   }}
   h1 {{
     font-family: Georgia, 'DejaVu Serif', serif;
-    font-size: 56px; line-height: 1.12; font-weight: 700;
-    color: #FFFDF8; margin-bottom: 24px;
+    font-size: {title_size}px; line-height: 1.08; font-weight: 700;
+    color: #E6C47A; letter-spacing: 1px;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
+    max-width: 950px; margin-bottom: 20px;
   }}
-  .summary {{
-    font-size: 28px; line-height: 1.48; color: #E9DEC9; margin-bottom: 36px;
+  .subtitle {{
+    font-size: 30px; line-height: 1.32; font-weight: 400;
+    color: #FFFFFF; letter-spacing: 0.4px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    max-width: 880px; margin-bottom: 24px;
   }}
-  .cta-bar {{
-    background: {meta['accent']}; color: #1B140E;
-    font-size: 26px; font-weight: 800; text-align: center;
-    padding: 22px 28px; border-radius: 999px; margin-bottom: 22px;
+  .divider {{
+    width: 360px; height: 2px;
+    background: linear-gradient(90deg, rgba(230,196,122,0) 0%, rgba(230,196,122,0.92) 50%, rgba(230,196,122,0) 100%);
   }}
-  .meta-foot {{
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 22px; color: #D8CBB5;
+  .footer-wrap {{
+    position: absolute; bottom: 210px; left: 56px; right: 56px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    z-index: 3;
+  }}
+  .cta-pill {{
+    background: rgba(250, 246, 238, 0.96);
+    border: 2.5px solid #C89B3C;
+    border-radius: 999px;
+    padding: 18px 42px;
+    font-size: 25px; color: #2A1D13;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }}
+  .cta-pill strong {{ color: #1B140E; font-weight: 700; }}
+  .footer-text {{
+    font-size: 24px; font-weight: 500; letter-spacing: 0.6px;
+    color: #E6C47A;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
   }}
 </style>
 </head>
 <body>
   <div class="photo-wrap">
     <img src="{photo_uri}" alt="{title}" />
-    <div class="photo-overlay"></div>
   </div>
-  <div class="topbar">
-    <div class="brand-pill">
-      {f'<img src="{logo_uri}" alt="Logo" />' if logo_uri else ''}
-      <span>El Grano de Oro</span>
+  <div class="scrim-top"></div>
+  <div class="scrim-bottom"></div>
+  <div class="header">
+    <div class="logo-wrap">
+      {f'<img src="{logo_uri}" alt="El Grano de Oro" />' if logo_uri else ''}
+      <div class="brand-name">EL GRANO DE ORO</div>
     </div>
-    <div class="badge">{cat_label}</div>
-  </div>
-  <div class="card">
-    <div class="eyebrow">{meta['eyebrow']}</div>
     <h1>{title}</h1>
-    <p class="summary">{summary}</p>
-    <div class="cta-bar">{story_cta}</div>
-    <div class="meta-foot">
-      <span>@elgranodeoro_ve · granodeoro-menu.cloud.run</span>
-      <span>{wa}</span>
-    </div>
+    <div class="subtitle">{subtitle}</div>
+    <div class="divider"></div>
+  </div>
+  <div class="footer-wrap">
+    <div class="cta-pill">{pill_text}</div>
+    <div class="footer-text">El Grano de Oro · @elgranodeoro_ve</div>
   </div>
 </body>
 </html>"""
@@ -912,8 +998,21 @@ def run_feed_slot(dry_run: bool = False, advance_state_in_dry_run: bool = False)
     out_dir = OUTPUT_DIR / today_str
     flyer_jpg = out_dir / f"feed_{pillar}_{item['slug'][:35]}.jpg"
     story_jpg = out_dir / f"story_{pillar}_{item['slug'][:35]}.jpg"
-    resize_photo_feed(photo_path, flyer_jpg, size=(1080, 1080))
-    resize_photo_story(photo_path, story_jpg, size=(1080, 1920))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    render_html_to_jpg([
+        {
+            "html": build_feed_card_html(item, pillar, photo_path),
+            "width": 1080,
+            "height": 1350,
+            "out_path": flyer_jpg,
+        },
+        {
+            "html": build_story_card_html(item, pillar, photo_path),
+            "width": 1080,
+            "height": 1920,
+            "out_path": story_jpg,
+        },
+    ])
     ig_caption = build_instagram_caption(item, pillar, format_kind="feed")
     fb_caption = build_facebook_caption(item, pillar, format_kind="feed")
     (out_dir / f"feed_{pillar}_{item['slug'][:35]}_ig_caption.txt").write_text(ig_caption, encoding="utf-8")
