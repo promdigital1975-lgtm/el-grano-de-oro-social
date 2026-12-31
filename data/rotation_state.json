@@ -4,7 +4,7 @@
     "recetas",
     "salud"
   ],
-  "next_feed_pillar_index": 2,
+  "next_feed_pillar_index": 0,
   "next_carousel_pillar_index": 1,
   "next_video_pillar_index": 0,
   "catalog_cycle_used": [
@@ -17,7 +17,9 @@
   "recetas_cycle_used": [
     "receta-bolitas-energeticas-tahini-cacao"
   ],
-  "salud_cycle_used": [],
+  "salud_cycle_used": [
+    "salud-ajonjoli-calcio-huesos"
+  ],
   "carousel_cycle_used": [],
   "video_cycle_used": [],
   "history": [
@@ -35,6 +37,14 @@
       "pillar": "recetas",
       "item_id": "receta-bolitas-energeticas-tahini-cacao",
       "item_name": "Bolitas Energéticas de Ajonjolí, Tahini, Avena y Cacao",
+      "cycle_reset": false
+    },
+    {
+      "date": "2026-12-31",
+      "slot": "feed_and_story",
+      "pillar": "salud",
+      "item_id": "salud-ajonjoli-calcio-huesos",
+      "item_name": "Ajonjolí y Calcio: Por Qué Fortalece Tus Huesos y Dientes de Forma Natural",
       "cycle_reset": false
     }
   ]
