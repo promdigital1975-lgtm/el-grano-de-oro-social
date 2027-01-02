@@ -4,7 +4,7 @@
     "recetas",
     "salud"
   ],
-  "next_feed_pillar_index": 1,
+  "next_feed_pillar_index": 2,
   "next_carousel_pillar_index": 2,
   "next_video_pillar_index": 0,
   "catalog_cycle_used": [
@@ -16,7 +16,8 @@
     "turron-ajonjoli-50g"
   ],
   "recetas_cycle_used": [
-    "receta-bolitas-energeticas-tahini-cacao"
+    "receta-bolitas-energeticas-tahini-cacao",
+    "receta-ensalada-aderezo-tahini-naranja"
   ],
   "salud_cycle_used": [
     "salud-ajonjoli-calcio-huesos"
@@ -63,6 +64,14 @@
       "pillar": "catalog",
       "item_id": "saco-ajonjoli-mayor",
       "item_name": "Saco de Ajonjolí al Mayor",
+      "cycle_reset": false
+    },
+    {
+      "date": "2027-01-02",
+      "slot": "feed_and_story",
+      "pillar": "recetas",
+      "item_id": "receta-ensalada-aderezo-tahini-naranja",
+      "item_name": "Ensalada Fresca con Vinagreta Cremosa de Tahini y Naranja",
       "cycle_reset": false
     }
   ]
